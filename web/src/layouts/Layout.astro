@@ -5,12 +5,20 @@ import { gameData, gameParam, gameUrl, games } from "../lib/data.ts";
 
 interface Props {
     title?: string;
+    section: keyof typeof SECTIONS;
     wide?: boolean;
 }
 
-const { title, wide = false } = Astro.props;
+const SECTIONS = {
+    map: { label: "Map", path: "" },
+    rooms: { label: "By room", path: "list/" },
+    tags: { label: "By tag", path: "tags/" },
+};
+
+const { title, section, wide = false } = Astro.props;
 const game = gameParam(Astro.params);
 const { updated } = gameData(game);
+const { path: sectionPath } = SECTIONS[section];
 ---
 
 <!doctype html>
@@ -23,10 +31,15 @@ const { updated } = gameData(game);
     </head>
     <body class:list={{ wide }}>
         <header>
-            <a href={gameUrl(game, "")}>#strats</a>
             <nav>
-                <a href={gameUrl(game, "list/")}>List</a>{" "}
-                <a href={gameUrl(game, "tags/")}>Tags</a>
+                {Object.entries(SECTIONS).map(([key, { label, path }]) => (
+                    <a
+                        href={gameUrl(game, path)}
+                        aria-current={key === section ? "page" : undefined}
+                    >
+                        {label}
+                    </a>
+                ))}
             </nav>
             <time class="updated" datetime={updated}>
                 Updated {updated.slice(0, 10)}
@@ -34,7 +47,7 @@ const { updated } = gameData(game);
             <nav class="games">
                 {games.map(({ slug, label }) => (
                     <a
-                        href={gameUrl(slug, "")}
+                        href={gameUrl(slug, sectionPath)}
                         data-game={slug}
                         title={label}
                         aria-current={slug === game ? "page" : undefined}

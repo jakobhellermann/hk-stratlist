@@ -15,7 +15,7 @@ const rows = [...tags]
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 ---
 
-<Layout title="Tags">
+<Layout title="By tag" section="tags">
     <h1>
         Tags <span class="count">{rows.length}</span>
     </h1>

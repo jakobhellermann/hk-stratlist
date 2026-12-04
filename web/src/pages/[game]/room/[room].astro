@@ -16,7 +16,7 @@ const { room } = Astro.params;
 const { posts } = Astro.props;
 ---
 
-<Layout title={roomTitle(room)}>
+<Layout title={roomTitle(room)} section="rooms">
     <h1>{roomTitle(room)}</h1>
     {posts.map((post) => (
         <Post post={post} currentRoom={room} />

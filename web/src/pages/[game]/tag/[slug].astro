@@ -15,7 +15,7 @@ export const getStaticPaths = (() =>
 const { tag, posts } = Astro.props;
 ---
 
-<Layout title={`#${tag}`}>
+<Layout title={`#${tag}`} section="tags">
     <h1>
         #{tag} <span class="count">{posts.length}</span>
     </h1>

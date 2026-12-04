@@ -90,7 +90,7 @@ const strats = (room: { name: string; count: number }) =>
     `${room.name} · ${room.count} strats`;
 ---
 
-<Layout wide>
+<Layout section="map" wide>
     <svg class="map" viewBox={viewBox} data-game={game}>
         <g class="sprites">
             {rooms.flatMap((room) =>

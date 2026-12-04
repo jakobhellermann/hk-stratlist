@@ -173,7 +173,7 @@ figure video {
 header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.25rem 1.5rem;
 }
 header .updated {
@@ -190,7 +190,6 @@ header nav {
 }
 header nav.games {
   gap: 0;
-  align-self: center;
   border: 1px solid var(--muted);
   border-radius: 4px;
   overflow: hidden;
@@ -208,6 +207,9 @@ header nav.games a:hover {
 }
 header nav.games a[aria-current] {
   color: var(--accent);
+}
+header nav:not(.games) a[aria-current] {
+  color: var(--fg);
 }
 /* Full game names don't fit next to the rest of the header on phones. */
 header nav.games .short {
