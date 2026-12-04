@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-02T21:06:48.1207052+01:00",
+  "updated": "2026-12-04T23:08:38.5366803+01:00",
   "authors": {
     "100634228458258432": "JackmanMarcus 💙",
     "1008713216379076618": "Orange",
@@ -18,6 +18,7 @@
     "119145321946152960": "Kana",
     "1194847539636219956": "melanie | challenge runner",
     "1199100358094508126": "King Boron",
+    "1207789006297763870": "Lesup2",
     "1237849984444006451": "skillja",
     "1244429151339810931": "eloki",
     "1260034369280675952": "lona",
@@ -71,7 +72,7 @@
     "290826209024016384": "Priidik",
     "296705185823195146": "cryo (#1 wooper)",
     "297772614556844032": "EverettM",
-    "305791526288621579": "lunia (silly doeworker)",
+    "305791526288621579": "lunia (doe on vacay)",
     "306043311062384640": "finn",
     "310495946737844226": "Quigix",
     "310629890896429066": "Gay",
@@ -116,7 +117,7 @@
     "465939063904534538": "nater",
     "475721669747671061": "tener",
     "482923791316418581": "Markin",
-    "489869953952907275": "jicoworker",
+    "489869953952907275": "jiha (2:35 12/5)",
     "493280198624804874": "Geodecillium",
     "506441320789704725": "Lay",
     "517065830769623055": "MozVi",
@@ -175,7 +176,7 @@
     "927277459697721384": "Melody",
     "941538497381146636": "Rose",
     "971885162751225886": "mia (#1 GROTTO ROOMSOW HOLDER)",
-    "97428172634595328": "Zolt (jiha bop 11/11/26)",
+    "97428172634595328": "Zolt (jiha bop eventually)",
     "975912328686108702": "soul",
     "97666689021251584": "Quissy",
     "990220479061164083": "Sora(architect choker)",
@@ -287,6 +288,9 @@
       "lace_2",
       "lace2"
     ],
+    "last judge": [
+      "lastjudge"
+    ],
     "mist route": [
       "mistroute"
     ],
@@ -312,7 +316,8 @@
     ],
     "true ending": [
       "te",
-      "true"
+      "true",
+      "trueending"
     ],
     "upper cog": [
       "uppercog"
@@ -28273,6 +28278,764 @@
             "name": "🔥"
           },
           "count": 2
+        }
+      ]
+    },
+    {
+      "id": "1567031410219417674",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1567031410219417674",
+      "author": "97428172634595328",
+      "date": "2026-11-03T05:23:22.232+01:00",
+      "rooms": [
+        "Dust_02"
+      ],
+      "tags": [
+        "any%",
+        "low%",
+        "aa1b",
+        "ab"
+      ],
+      "prose": "Needolin lineup for right side spike pogo after chalamet skip. Not a new strat there just isn't a post dedicated to this. Credit to @SD (sub49 before SoS) for sharing the strat here after it was found by some mystery runner in the Chinese community.\n\nUsing needolin while close enough to the ledge always pushes you to this same spot, which just so happens to line you up perfectly to pogo the spikes. Before you needolin you must be facing left, and be no further right than in the image showing where the needolin puts you. It's not possible to be too far left. After using needolin do not touch left or right. Just hold down, full jump, and then pogo twice as shown.",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1567031409107935382/Replay_2026-11-02_23-10-15-00.14.42.662-00.14.54.728-compressed.mp4?ex=6b143a79&is=6b12e8f9&hm=55558eff202964e02b3c56739c39f02a496561bb2be3bf8ecd5b76e61e9bd332&",
+          "name": "Replay_2026-11-02_23-10-15-00.14.42.662-00.14.54.728-compressed.mp4",
+          "kind": "video",
+          "preview": "media/1567031409107935382.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1567031409883742239/image.png?ex=6b143a7a&is=6b12e8fa&hm=ffb11ff1bb2c598aabdd4c537c85db7426a6219c98dde23b310be4e79f13d07a&",
+          "name": "image.png",
+          "kind": "image",
+          "preview": "media/1567031409883742239.webp",
+          "width": 1073,
+          "height": 910
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 10
+        },
+        {
+          "emoji": {
+            "id": "1433197620297338973",
+            "name": "beastlingTrue"
+          },
+          "count": 7
+        },
+        {
+          "emoji": {
+            "id": "1491570575066398861",
+            "name": "horsetrue"
+          },
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "1567777876860739617",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1567777876860739617",
+      "author": "489869953952907275",
+      "date": "2026-11-05T06:49:33.748+01:00",
+      "rooms": [
+        "Coral_11"
+      ],
+      "tags": [
+        "true ending",
+        "great conchflies",
+        "yap"
+      ],
+      "prose": "With help from mar and random kid, we have this opener that brings conchflies from 400 down to 71 hp. It starts with 5 silk, so it farms the driznit entry before the fight (takes ~1.45s but is saved back in the fight, also making that entry optimal :horsetrue:).\n\nFirst we place three snare setters, two of which have to be at rather precise locations. Place the first one at where the image shows, and the second one at the left edge of the first. If these are not placed well, only one of them will deal damage. The last snetter can be thrown further to the left.\nCrossing just slightly right to where the first snetter goes starts the arena, so be fast after crossing. What this also means is we can take our time to position before crossing the line. If any snare setter is misaligned, only place two, as the third will not do damage.\n\nIf the opener went well it's down to 71 hp. 3 more nails and a spear bring it to negative health. Conchflies have a special kill condition that requires 2 hits after negative hp. Harpoon counts as two ticks of damage, making it optimal for the finisher. This makes the whole fight basically scripted :3\n\nThe hardest part of the opener is the double nail hit on the conchflies, which is required (with 3 snetters) for gathering silk to do the second spear.  My method for this is lining up where I did for the opener, jumping as high as possible after I see the big particles coming, brew, and pogo. The sideslash should then hit both conchflies.\n-# there are some variations of the opener that don't require the double hit but are more punishing to execute so are not included here. If the double hit is an issue, then only using 2 snare setters is better.",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1567777875019436123/Replay_2026-11-04_19-49-56-00.04.42.293-00.04.59.917_720p.mp4?ex=6b144ead&is=6b12fd2d&hm=1dbf4c63bb0bc7795e54d8e6cd4c49c2f25ca325faf5769e0a1f61690c915090&",
+          "name": "Replay_2026-11-04_19-49-56-00.04.42.293-00.04.59.917_720p.mp4",
+          "kind": "video",
+          "preview": "media/1567777875019436123.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1567777876068139118/image.png?ex=6b144ead&is=6b12fd2d&hm=ae74fa61e13928caed0b867a6174a9ca602f31fdda715022d27f0abd30a81980&",
+          "name": "image.png",
+          "kind": "image",
+          "preview": "media/1567777876068139118.webp",
+          "width": 854,
+          "height": 482
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1567777876562935818/image.png?ex=6b144ead&is=6b12fd2d&hm=7993c29b296fc4cfe1d3998fab3bdd81048db9b41c911cc91bf00322f214041e&",
+          "name": "image.png",
+          "kind": "image",
+          "preview": "media/1567777876562935818.webp",
+          "width": 947,
+          "height": 658
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "name": "🔥"
+          },
+          "count": 17
+        },
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "1568085829010587700",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1568085829010587700",
+      "author": "284203725797457924",
+      "date": "2026-11-06T03:13:15.262+01:00",
+      "rooms": [],
+      "tags": [
+        "bell route",
+        "any%",
+        "last judge",
+        "judge",
+        "judgepogo"
+      ],
+      "prose": "Has been known for a while that you can abuse pogo iframes to stay within circle attack. Can be done on short spinning attack (when you dont have enough silk to spear) and at both phase changes. Pogoing the circle low and dashing in gives more space to get three pogos off while damaging within her hitbox. On second phase change using this specific pattern makes it much more consistent to stay invulnerable, getting 3 hits at a time by hugging close. Should be using 2 silkpears at first phase change and reacting to silkspear right away at second phase change. More hits are doable with better spacing.",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1568085825533513760/ring_attack.mp4?ex=6b141bfa&is=6b12ca7a&hm=757d07fb10849a2b0921adf85d04d9367af4e8936f8b3984b9522e6ecb34e8d6&",
+          "name": "ring_attack.mp4",
+          "kind": "video",
+          "preview": "media/1568085825533513760.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1568085826536083558/phase_1.mp4?ex=6b141bfa&is=6b12ca7a&hm=5d13f042e33e99dc1be0ce4809a0a7033afbe653f5642caff433a59f8a119f0c&",
+          "name": "phase_1.mp4",
+          "kind": "video",
+          "preview": "media/1568085826536083558.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1568085827752566814/pahse_2.mp4?ex=6b141bfa&is=6b12ca7a&hm=420160c5fa931f469bf18d42c60e5164195c86a33423f63aa85b01383d7bb1c2&",
+          "name": "pahse_2.mp4",
+          "kind": "video",
+          "preview": "media/1568085827752566814.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 17
+        },
+        {
+          "emoji": {
+            "name": "🔥"
+          },
+          "count": 18
+        },
+        {
+          "emoji": {
+            "name": "💥"
+          },
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "1568166490031661086",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1568166490031661086",
+      "author": "803376935177682956",
+      "date": "2026-11-06T08:33:46.348+01:00",
+      "rooms": [
+        "Shellwood_10"
+      ],
+      "tags": [
+        "sister splinter",
+        "aa1b",
+        "aa2b"
+      ],
+      "prose": "optimal movement from cling grip to sister splinter cuz there's no post for it",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1568166489414967316/2026-11-06_20-31-15.mp4?ex=6b14671a&is=6b13159a&hm=f0c46bbb47b4cbf4325e49519d100a7fac81f35f77363f21950113de3515f5f0&",
+          "name": "2026-11-06_20-31-15.mp4",
+          "kind": "video",
+          "preview": "media/1568166489414967316.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "name": "🔥"
+          },
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "1568915211002450032",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1568915211002450032",
+      "author": "305791526288621579",
+      "date": "2026-11-08T10:08:55.338+01:00",
+      "rooms": [],
+      "tags": [
+        "true ending",
+        "100%",
+        "universal",
+        "bench tech"
+      ],
+      "prose": "u can use attack to get hornet to leave benches and hold directional input to move where u wna go a bit faster and easier. works from save quits just the same.\nusefull since u can spam attack and just hold the direction u wna go to\n(apparently this is secret tech so posting it here too)",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1568915209962131516/2026-11-08_10-04-30.mp4?ex=6b147d67&is=6b132be7&hm=efa0e90eca98d64daf81553d449a2d1b8839038221064a46ed758fbfaac74f77&",
+          "name": "2026-11-08_10-04-30.mp4",
+          "kind": "video",
+          "preview": "media/1568915209962131516.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.00470256289678
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 9
+        }
+      ]
+    },
+    {
+      "id": "1569466243054968852",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1569466243054968852",
+      "author": "404075964038119425",
+      "date": "2026-11-09T22:38:31.617+01:00",
+      "rooms": [
+        "Coral_26"
+      ],
+      "tags": [
+        "coral_44 &",
+        "sawtooth",
+        "100%",
+        "aa2b",
+        "all bosses",
+        "brew"
+      ],
+      "prose": "Easier and faster way to play coral_44 and coral_26 with a flea brew (movement is not optimized)\n- Trans brew can also be used in the first transition",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1569466240697639013/Video_Project_58.mp4?ex=6b148457&is=6b1332d7&hm=492db176463cf8f3707feec12b9c36a63519260fd59d0e4042c619f2fea7ca21&",
+          "name": "Video_Project_58.mp4",
+          "kind": "video",
+          "preview": "media/1569466240697639013.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 30.0
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "name": "🔥"
+          },
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "1569908947316510780",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1569908947316510780",
+      "author": "489869953952907275",
+      "date": "2026-11-11T03:57:40.538+01:00",
+      "rooms": [
+        "Bone_15"
+      ],
+      "tags": [
+        "true ending",
+        "skull tyrant",
+        "horsetrue"
+      ],
+      "prose": "New opener for skull tyrant :shroompog:\nFirst, wake it up with a pogo. Then throw **5** volts at the wall, and then turn around and throw the last volt **at the tyrant.** The last volt must hit the tyrant to do an additional +5 contact damage. Then do the scream skip, while doing a nail slash to get an extra hit before the damage tank.\nThe rest is pretty self explanatory :horsetrue:\n\nAlternatively, if low on health then we can spear rather than damage tanking, and it's only one nail hit (~0.42) slower. Must do an animation cancel on the spear or it will likely be too slow to come out.",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1569908944854581308/Replay_2026-11-10_18-49-27-00.03.57.951-00.04.09.100.mp4?ex=6b142663&is=6b12d4e3&hm=3ddf05c9a810c10fa065eccd60c86f634cf3b131f698981655289141adab3b65&",
+          "name": "Replay_2026-11-10_18-49-27-00.03.57.951-00.04.09.100.mp4",
+          "kind": "video",
+          "preview": "media/1569908944854581308.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1569908946653945907/Replay_2026-11-10_18-40-01-00.03.57.822-00.04.09.050.mp4?ex=6b142664&is=6b12d4e4&hm=2dad08002d63969f47d251b09b492021246a0ae806889bffb82995835bb1d5fa&",
+          "name": "Replay_2026-11-10_18-40-01-00.03.57.822-00.04.09.050.mp4",
+          "kind": "video",
+          "preview": "media/1569908946653945907.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 17
+        }
+      ]
+    },
+    {
+      "id": "1570859640844058767",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1570859640844058767",
+      "author": "224549997180485632",
+      "date": "2026-11-13T18:55:23.538+01:00",
+      "rooms": [
+        "Aqueduct_02"
+      ],
+      "tags": [
+        "drop"
+      ],
+      "prose": "Dropping this pogo in the middle is super consistent. After the first pogo, hold left until you see this upper platform go off screen, then hold right and upslash to avoid mantling. Saves 0.25",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1570859639539765248/2026-11-13_12-53-32.mp4?ex=6b14500b&is=6b12fe8b&hm=6a7fb77efc7cc6422431ef10fcc6e8db5b1fb3bd1724be74d9053f865a05281d&",
+          "name": "2026-11-13_12-53-32.mp4",
+          "kind": "video",
+          "preview": "media/1570859639539765248.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1570859640286224556/image.png?ex=6b14500b&is=6b12fe8b&hm=532e12b8bde166c65671d7668da55c4fe14eaefc7aa96b1602a54ef78efc97e3&",
+          "name": "image.png",
+          "kind": "image",
+          "preview": "media/1570859640286224556.webp",
+          "width": 1068,
+          "height": 1089
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 10
+        },
+        {
+          "emoji": {
+            "name": "🔥"
+          },
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "1571304618304999605",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1571304618304999605",
+      "author": "489869953952907275",
+      "date": "2026-11-15T00:23:34.432+01:00",
+      "rooms": [
+        "Shadow_02"
+      ],
+      "tags": [
+        "shakra voltpogo",
+        "true ending"
+      ],
+      "prose": "Setup for shakra voltpogo while getting the muckmaggot entry;\nGo to that divot on the ground, throw volts at the wall, wait for it to bounce, and upslash without jumping with a small delay after the bounce",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1571304617663266896/Replay_2026-11-14_15-18-39-00.00.00.000-00.00.43.464_720p.mp4?ex=6b13f436&is=6b12a2b6&hm=ba51b625f4887c049870b33509c3c373782907ff8a6fd84472ba6fe1c417816f&",
+          "name": "Replay_2026-11-14_15-18-39-00.00.00.000-00.00.43.464_720p.mp4",
+          "kind": "video",
+          "preview": "media/1571304617663266896.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 9
+        }
+      ]
+    },
+    {
+      "id": "1571637429130236004",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1571637429130236004",
+      "author": "224549997180485632",
+      "date": "2026-11-15T22:26:02.716+01:00",
+      "rooms": [
+        "Song_11"
+      ],
+      "tags": [
+        "true ending",
+        "safe strat",
+        "wind flea",
+        "choral chambers flea"
+      ],
+      "prose": "Safer climb, loses like 0.15-0.2 to the optimal/best rng right side climb but you never have to worry about the bellthrower.",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1571637428559683644/sub_15_wind_flea.mp4?ex=6b14816a&is=6b132fea&hm=b8afc68c75005303ec6cdf1b2d6be3a878a6c82e30b3e6f7327c4271f0610afd&",
+          "name": "sub_15_wind_flea.mp4",
+          "kind": "video",
+          "preview": "media/1571637428559683644.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 8
+        },
+        {
+          "emoji": {
+            "name": "🔥"
+          },
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "1571770492036321310",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1571770492036321310",
+      "author": "489869953952907275",
+      "date": "2026-11-16T07:14:47.385+01:00",
+      "rooms": [
+        "Peak_01"
+      ],
+      "tags": [
+        "css"
+      ],
+      "prose": "For 4 silk CSS, this video demonstrates what I found to be the best timings. \nThe first clawline should be pretty early, as soon as we bonk. For the dash, I do it before the last clawline for simplicity but it could be before any clawline, with the important bit being to clawline within 2-3 frames of dash, so press them quickly. And then delay every clawline for a bit after cloaking. All my clawlines tend to get the short rng so this should be doable regardless of fps",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1571770490513526895/Replay_2026-11-15_22-09-17-00.01.50.827-00.03.56.700_720p.mp4?ex=6b145497&is=6b130317&hm=56d4ef4732bbd515b940e08e64c30ee86a96e80e821648fe56ac034ff9e1e936&",
+          "name": "Replay_2026-11-15_22-09-17-00.01.50.827-00.03.56.700_720p.mp4",
+          "kind": "video",
+          "preview": "media/1571770490513526895.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "1573541341374447708",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1573541341374447708",
+      "author": "489869953952907275",
+      "date": "2026-11-21T04:31:30.768+01:00",
+      "rooms": [
+        "Under_01"
+      ],
+      "tags": [
+        "true ending",
+        "elevator lever",
+        ":3"
+      ],
+      "prose": "I landed at about the same results, but to avoid the guesswork, here's some nail slashes for timings.\nFor the second hit, wait for the first impact, do two nail slashes, and then nail dash nail the lever. React as fast as possible to this first impact.\nThe fourth hit lines up nicely as the 11th slash after the 3rd hit, and the final hit is the 5th slash after the 4th hit.",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1573541340686454824/Replay_2026-11-20_19-27-43-00.03.36.179-00.03.59.383_720p.mp4?ex=6b142e52&is=6b12dcd2&hm=890b949d1e3b84bb0f884eee1b9126a11c986820093fccec52a26e9ab9b1abb3&",
+          "name": "Replay_2026-11-20_19-27-43-00.03.36.179-00.03.59.383_720p.mp4",
+          "kind": "video",
+          "preview": "media/1573541340686454824.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "name": "🔥"
+          },
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "1574255203375513802",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1574255203375513802",
+      "author": "489869953952907275",
+      "date": "2026-11-23T03:48:08.732+01:00",
+      "rooms": [],
+      "tags": [
+        "memory ant queen",
+        "true ending",
+        "karmelita",
+        "opener"
+      ],
+      "prose": "After the last hit on the big ant, buffer two nails, lining up about where I stood in the video. Throw four tacks, all the volts, and then spear. The delay from the nails and tacks sets up the volts to do as many ticks of damage as possible.\n\nAlternatively, we can scream skip which trades 1hp for ~80-100 damage. The second clip shows what I found the most consistent for hitting theis. It double jumps at the last volt, dashes, and then cloaks after a delay. The third clip shows just the double jump cloak inputs.\n\nThe first opener should get her down to ~1140 or so, and scream skip should get her down to ~1050 or so.",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1574255198010871898/Replay_2026-11-22_18-31-26_720p-00.03.48.461-00.03.59.450.mp4?ex=6b142427&is=6b12d2a7&hm=6eee1b6b3adb4fd156ccd1204c8ee090dc92a6b17f8eea44c78f03d0f9c359d2&",
+          "name": "Replay_2026-11-22_18-31-26_720p-00.03.48.461-00.03.59.450.mp4",
+          "kind": "video",
+          "preview": "media/1574255198010871898.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1574255199671951424/Replay_2026-11-22_18-43-06-00.03.48.462-00.03.59.300.mp4?ex=6b142427&is=6b12d2a7&hm=5e739ec9ffc7875f4c0a338b3fef81782f454a280ad39768260891aedf4fb7eb&",
+          "name": "Replay_2026-11-22_18-43-06-00.03.48.462-00.03.59.300.mp4",
+          "kind": "video",
+          "preview": "media/1574255199671951424.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1574255202079350884/Replay_2026-11-22_18-44-22-00.03.51.424-00.03.59.233.mp4?ex=6b142428&is=6b12d2a8&hm=45cbe4b05e46f1ce5a1f2555bcc22e19cb804cd75f68814fa9a5e45ba30b059b&",
+          "name": "Replay_2026-11-22_18-44-22-00.03.51.424-00.03.59.233.mp4",
+          "kind": "video",
+          "preview": "media/1574255202079350884.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "1574921494583181343",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1574921494583181343",
+      "author": "1493931905450770522",
+      "date": "2026-11-24T23:55:44.935+01:00",
+      "rooms": [
+        "Cradle_03"
+      ],
+      "tags": [],
+      "prose": "**Naked Cradle**\n#crestless #naked #NNNN%\nIf somebody else will be running this wonderful category, then it's useful to know that it is in fact possible to complete Cradle Climb even if you hit all the platforms and then died to GMS.\nThe first jump is a simple stepjump, then clean wall dash to another side of the spikes and then the jump across the big gap.\nThe hardest part is the last jump, but it's not that bad actually",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1574921493727678495/cradle_03_naked_full.mp4?ex=6b13edb0&is=6b129c30&hm=a3aded1347e16e8cb18279b364469090aa581e2136c2cbebb57b37cd94ce52c8&",
+          "name": "cradle_03_naked_full.mp4",
+          "kind": "video",
+          "preview": "media/1574921493727678495.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "name": "🔥"
+          },
+          "count": 20
+        },
+        {
+          "emoji": {
+            "id": "1274175075276423178",
+            "name": "buhFlipExplode",
+            "isAnimated": true
+          },
+          "count": 8
+        },
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "1576282533619044543",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1576282533619044543",
+      "author": "1207789006297763870",
+      "date": "2026-11-28T18:04:01.928+01:00",
+      "rooms": [
+        "Under_17"
+      ],
+      "tags": [],
+      "prose": "I'm in the most recent patch, no flew brew and for some reason it only work from the left side of the lever",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1576282533031579669/2026-11-15_15-49-20.mp4?ex=6b144401&is=6b12f281&hm=8e3d2a2efc1d2a3c747db4725a238830ebe2e184cbbf1a4e9e8e96c87fd20828&",
+          "name": "2026-11-15_15-49-20.mp4",
+          "kind": "video",
+          "preview": "media/1576282533031579669.webp",
+          "width": 852,
+          "height": 480,
+          "fps": 30.0
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "name": "🔥"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "1577081081360810064",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1577081081360810064",
+      "author": "908374906457174126",
+      "date": "2026-11-30T22:57:10.546+01:00",
+      "rooms": [
+        "Coral_Judge_Arena"
+      ],
+      "tags": [
+        "any%",
+        "bell route",
+        "judgement",
+        "last judge",
+        "true ending"
+      ],
+      "prose": "Last Judge pogos are a really important tech if you want to make your last judge fights A LOT faster. They seem really scary at first but if you break them down they are not that bad, here is a video of me showing a full Last Judge kill only with these from both sides.\n\nWhat I like to do is: after getting into the attack which is just a pogo dash, try to get close enough to judge where your pogo hits her but you dont collide with her hitbox, you wanna try to be a bit conservative witth this and always stand far if in doubt, better to miss the damage than get hit. Then the sequence of the attacks is: POGO AND DRIFT AWAY FROM JUDGE  - POGO - WAIT A BIT - DOWNDASH - WAIT A BIT - POGO AND DRIFT AWAY FROM JUDGE - POGO - WAIT A BIT - DOWNDASH and so on. I know the \"wait a bit\" is really arbitrary but the window is fairly lenient, just dont buffer the inputs or you will be too fast, here is also the savestate so last judge permanently does this attack, you need FSM master mod for this.\n\n@Nebula made this savestate so shoutouts lol",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1577081078450233375/Last_Judge_Pogos.mp4?ex=6b1488b5&is=6b133735&hm=2b7609c6e0092aff3d0e9e7e9ba168e610321bf7ab26166bd3d6631ba4bfcee0&",
+          "name": "Last_Judge_Pogos.mp4",
+          "kind": "video",
+          "preview": "media/1577081078450233375.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.01024565169663
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1577081080954224750/savestate9.json?ex=6b1488b6&is=6b133736&hm=63294f8afa563859df16f12652fe158b54c497805f50d3a2d974bda8bff2e75a&",
+          "name": "savestate9.json",
+          "kind": "file"
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "name": "🔥"
+          },
+          "count": 25
+        },
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 12
+        },
+        {
+          "emoji": {
+            "name": "🐌"
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "1577869890797305987",
+      "link": "https://discord.com/channels/772964112908156938/1365521515356885032/1577869890797305987",
+      "author": "224549997180485632",
+      "date": "2026-12-03T03:11:37.371+01:00",
+      "rooms": [
+        "Shadow_03"
+      ],
+      "tags": [
+        "bilewater stilkin spawns",
+        "consistent",
+        "solved",
+        "giga"
+      ],
+      "prose": "I fully solved this room. While it may not be the fastest movement, it's entirely consistent and gets 7.3-7.7 room time - the best time if you had literally no enemies is like 7.0. The main reason it's slower than gambling is the 6th spawn, which you can gamble but it's really just not worth imo.\n\nThere are 7 locations as you can see. The counterplay to each, as I showed in my longer video, is:\n1: Pogo dash under\n2: Jump early, react with a pogo\n3: Pogo dash under\n4: Jump early, react with a pogo (harder than 2)\n5: Always jump over, not really an issue ever\n**6 and 7 - the important ones!!**: Land far right, sprintjump harpoon over 6, then wings dash to the ledge to avoid 7.",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1577869883385847981/image.png?ex=6b141b97&is=6b12ca17&hm=4c983e366b4e39dddfe6996025cb6f8343f926cbb78d723d16a61fa1bdd4d5e8&",
+          "name": "image.png",
+          "kind": "image",
+          "preview": "media/1577869883385847981.webp",
+          "width": 1280,
+          "height": 536
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1577869883843018774/image.png?ex=6b141b97&is=6b12ca17&hm=5c15873f0744604ab26da2c93a6d0c8020dd0833fcf0f5eef5dd4c05d859940f&",
+          "name": "image.png",
+          "kind": "image",
+          "preview": "media/1577869883843018774.webp",
+          "width": 1280,
+          "height": 458
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1365521515356885032/1577869886087237652/2026-12-02_20-51-07.mp4?ex=6b141b98&is=6b12ca18&hm=47f37f1081fdbb7b543eddb21bb35e9a01aada7eb349ab58f7a86746dd28fb69&",
+          "name": "2026-12-02_20-51-07.mp4",
+          "kind": "video",
+          "preview": "media/1577869886087237652.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.0
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "name": "🔥"
+          },
+          "count": 5
+        },
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 3
         }
       ]
     }

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-02T23:37:45.9294153+01:00",
+  "updated": "2026-12-04T23:08:26.144559+01:00",
   "authors": {
     "100634228458258432": "JackmanMarcus 💙",
     "106136559744466944": "partofthecreed",
@@ -24,7 +24,7 @@
     "195753684511096832": "jeffismehpic",
     "196256919105568769": "MonStahLer",
     "196347053100630016": "Jamie 💙",
-    "201860305565777932": "Stratus (he/him)",
+    "201860305565777932": "Stratus",
     "203728712997404673": "Lep",
     "205533622386688000": "meemee (pings okay!)",
     "213851284485308416": "Rekcah",
@@ -163,6 +163,9 @@
       "any",
       "any percent",
       "hk any percent"
+    ],
+    "archives exit": [
+      "archivesexit"
     ],
     "aspid arena": [
       "aspidarena"
@@ -32576,6 +32579,191 @@
             "name": "shroompog"
           },
           "count": 1
+        }
+      ]
+    },
+    {
+      "id": "1567625451030061096",
+      "link": "https://discord.com/channels/772964112908156938/822611544231772170/1567625451030061096",
+      "author": "201860305565777932",
+      "date": "2026-11-04T20:43:52.598+01:00",
+      "rooms": [
+        "Ruins1_03"
+      ],
+      "tags": [
+        "true ending",
+        "rafters",
+        "rava manip"
+      ],
+      "prose": "I've found that doing the movement normally when getting good RNG in rafters will get you hit by the rava a lot, as demonstrated in the first clip. Walljumping off the platform as in the second clip should help to manipulate the rava's movement such that they either miss or delay their attack enough to give you early control. There may be other options available for the manip but I found this to be the easiest for me so far.",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/822611544231772170/1567625449247473824/rafters_good_rng_hit.mp4?ex=6b146978&is=6b1317f8&hm=08aaf25426e6912d62bce8df68dc2dfb99fd0f9ca0d37e50ff699cefbf45b622&",
+          "name": "rafters_good_rng_hit.mp4",
+          "kind": "video",
+          "preview": "media/1567625449247473824.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.075471698113205
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/822611544231772170/1567625450363293776/rafters_good_rng_rava_manip.mp4?ex=6b146978&is=6b1317f8&hm=26de3590b61e5a01a57b976a3631338e7a04c9562e56fe23bf1715835b26dc83&",
+          "name": "rafters_good_rng_rava_manip.mp4",
+          "kind": "video",
+          "preview": "media/1567625450363293776.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.09493670886076
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "1571638439353520264",
+      "link": "https://discord.com/channels/772964112908156938/822611544231772170/1571638439353520264",
+      "author": "618383386599358481",
+      "date": "2026-11-15T22:30:03.572+01:00",
+      "rooms": [
+        "Crossroads_ShamanTemple"
+      ],
+      "tags": [
+        "ancestral mound",
+        "enter greenpath",
+        "double plank",
+        "baby strat"
+      ],
+      "prose": "There comes a time to realize that you might not be good enough to save time on avg with the normal double plank strat. If you think that might be your case, then i present to you the ultimate baby strat, that loses around 0.18s to a perfectly executed double plank and is basically impossible to miss. For reference missing the standard strat loses at least around .42s, depending on how you miss it.",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/822611544231772170/1571638439235952850/2026-11-15_22-20-43_Replay_-_Trim.mp4?ex=6b14825b&is=6b1330db&hm=3ceb593f0300893c1127c45b20660b4e9d756fd1220ccb478385832f61398e76&",
+          "name": "2026-11-15_22-20-43_Replay_-_Trim.mp4",
+          "kind": "video",
+          "preview": "media/1571638439235952850.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.24857804929429
+        }
+      ],
+      "reactions": [
+        {
+          "emoji": {
+            "name": "🔥"
+          },
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "1572002155013865494",
+      "link": "https://discord.com/channels/772964112908156938/822611544231772170/1572002155013865494",
+      "author": "618383386599358481",
+      "date": "2026-11-16T22:35:20.143+01:00",
+      "rooms": [
+        "Fungus2_14"
+      ],
+      "tags": [
+        "mantis ec",
+        "early control",
+        "1221",
+        "mantis claw",
+        "reasoning",
+        "visual cues",
+        "lookup method"
+      ],
+      "prose": "Seeing as i used to struggle to get claw ec consistently with the standard lookup method, i started digging into what made the trick work and why i was failing, hopefully my findings help other out in getting this trick consistent.\n\nFirst of all, the cues. At the start of the setup i use a grounded dash once the mantises neck reaches this corner (image 3)(notably you can go a bit earlier) most ppl use an airborne dash, but i personally like the consistency this setup gives me. Once i'm looking up, I use the mantis' head fully going past the edge (image 1) to press left + dash and then i use the mantis' head going fully past the line to press right + dash (image 2) and then interact asap.\n\nDuring this setup, the mantis will roughly follow the magenta path. Its really important that the mantis doesnt touch the left highlighted part of the wall, as that will stop its momentum and will make it rub against the right highlighted wall once its ready to attack you (if this happens theres a good chance you won't be hit). To avoid this its important to watch the mantis' horizontal position once you do the last dash (so you can adjust slightly if it were necessary). If you do the first dash (after the 1st lookup) too early, this will become a bigger problem. If you however do the first dash too late, the mantis won't touch the left highlighted wall, but it will likely still end up too far to the right (and thus rub against the right highlighted wall at the end) if you dont correct for it at all with the 2nd dash timing.\n\nAs a final note, i remind you that you won't obtain mantis claw until a certain amount has passed (~2f before the save icon shows). This timing coincides with the particles from the pickup fully fading out, so imo its a good idea to use those as an indicator to be able to greed the sq a bit better.",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/822611544231772170/1572002151503241267/image.png?ex=6b148397&is=6b133217&hm=9b6be77135ac4b33800efde16cfb58f95ff306e6672781cf75f3207c130d21ef&",
+          "name": "image.png",
+          "kind": "image",
+          "preview": "media/1572002151503241267.webp",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/822611544231772170/1572002152044568676/image.png?ex=6b148397&is=6b133217&hm=dba7d3603f160cb49779f79c89b65dbf2cf49b0054545cbaa081112bb9e6fba4&",
+          "name": "image.png",
+          "kind": "image",
+          "preview": "media/1572002152044568676.webp",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/822611544231772170/1572002152522711132/image.png?ex=6b148397&is=6b133217&hm=3c676dafb8b9b1d32dd469802baa938d97b8db177e8b44a3d4637c2a81d5c227&",
+          "name": "image.png",
+          "kind": "image",
+          "preview": "media/1572002152522711132.webp",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/822611544231772170/1572002153290141826/2026-11-04_21-20-10_-_Trim.mp4?ex=6b148397&is=6b133217&hm=b68e91ec33b510ebe99c672cd2bcbbcad07fc53130bf30113a69343e4cb7e69e&",
+          "name": "2026-11-04_21-20-10_-_Trim.mp4",
+          "kind": "video",
+          "preview": "media/1572002153290141826.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.07628734901462
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/822611544231772170/1572002154355630080/2026-11-04_21-20-10_-_Trim2.mp4?ex=6b148397&is=6b133217&hm=5b79edf5ed16a2557b3795225c99fae9f353406d2fd660846700482e1d9c2c69&",
+          "name": "2026-11-04_21-20-10_-_Trim2.mp4",
+          "kind": "video",
+          "preview": "media/1572002154355630080.webp",
+          "width": 1280,
+          "height": 720,
+          "fps": 60.06992266129887
+        }
+      ],
+      "reactions": []
+    },
+    {
+      "id": "1572033782540673066",
+      "link": "https://discord.com/channels/772964112908156938/822611544231772170/1572033782540673066",
+      "author": "203728712997404673",
+      "date": "2026-11-17T00:41:00.733+01:00",
+      "rooms": [
+        "Fungus1_04"
+      ],
+      "tags": [
+        "hornet",
+        "air",
+        "doubles",
+        "1221"
+      ],
+      "prose": "Since a full Hornet guide won't be together for a while and these air doubles are so important, I wanted to share some of the ways you can get them and when to use them. Some things that apply to all of them:\n- Your first hit needs to happen while she's airborne from the last stagger so that it doesn't unstagger her. The two most reliable ways to achieve this are to stagger her in the corner or with an upslash, though there are edge cases like a midair stagger that don't require either\n- You'll want enough soul to immediately cast again after the double. A double without an extra cast is almost never worth because of how far you need to walk to unstagger her (the exception being at the very end of the fight where the double kills)\n- The final nail slash before the double needs to be an upslash to give you enough time to fireball after and still hit her\n- For a double to actually connect, you'll need to have some distance between you and Hornet, and between Hornet and the opposite wall. The more you practice, the more you'll get a feel for these ranges. To maximize consistency, you'll need to adjust your position midair and your fireball timing in accordance with her jump arc\n- The height of the fireball matters since she moves up when she staggers. Hitting around her eye height is what I usually go for, though higher can also work for very late doubles\n- Use FPS cap science to your advantage and cap at a value ending in 9 or 4 (ideally one below a multiple of 50) to minimize i-frame times and increase your chances of doubling",
+      "attachments": [],
+      "reactions": []
+    },
+    {
+      "id": "1575255969112391801",
+      "link": "https://discord.com/channels/772964112908156938/822611544231772170/1575255969112391801",
+      "author": "682736305142235201",
+      "date": "2026-11-25T22:04:49.877+01:00",
+      "rooms": [],
+      "tags": [
+        "fungus3 archive 02",
+        "archives exit",
+        "1221",
+        "wcs"
+      ],
+      "prose": "A variation of olvior's archives exit wcs that loses ~0.36 to it's original counterpart (that timeloss is for dm, since you guys don't downdash there i think it should lose a good bit less). \n\nTurns out that if you slash the tank while touching it, tap left for 1f and dash, you're set up for corner.\n\nCompared to cdashing on the left wall it should be about 0.6 faster (haven't compared myself, i just know the other setup saved a second).\n\nLast but not least, here's how it looks like: <https://www.twitch.tv/hypocritical0_0/clip/AltruisticRudeEndiveBloodTrail-_9urEFonpf6uJY7f>\n\nSurely last step until 31:00.31 vs :feelspkman:",
+      "attachments": [],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "836010265849102396",
+            "name": "shroompog"
+          },
+          "count": 6
         }
       ]
     }
