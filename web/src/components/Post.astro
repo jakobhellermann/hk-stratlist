@@ -9,30 +9,51 @@ const otherRooms = post.rooms.filter((r) => r !== currentRoom);
 ---
 
 <article class="post">
-  <div class="meta">
-    <span class="author">{authors.get(post.author)}</span>
-    <a href={post.link} target="_blank" title="Open in Discord"><time datetime={post.date}>{post.date.slice(0, 10)}</time></a>
-  </div>
-  {(otherRooms.length > 0 || post.tags.length > 0) && (
-    <ul class="tags">
-      {otherRooms.map((r) => <li class="room"><a href={roomHref(r)}>{r}</a></li>)}
-      {post.tags.map((t) => <li><a href={tagHref(t)}>{t}</a></li>)}
-    </ul>
-  )}
-  {post.prose && <div class="prose" set:html={renderMarkdown(post.prose)} />}
-  {post.attachments.length > 0 && (
-    <div class="attachments">
-      {post.attachments.map((a) => <Attachment attachment={a} />)}
+    <div class="meta">
+        <span class="author">{authors.get(post.author)}</span>
+        <a href={post.link} target="_blank" title="Open in Discord">
+            <time datetime={post.date}>{post.date.slice(0, 10)}</time>
+        </a>
     </div>
-  )}
-  {post.reactions.length > 0 && (
-    <ul class="reactions">
-      {post.reactions.map(({ emoji, count }) => (
-        <li title={emoji.id ? `:${emoji.name}:` : emoji.name}>
-          {emoji.id ? <img src={`https://cdn.discordapp.com/emojis/${emoji.id}.${emoji.isAnimated ? "gif" : "png"}`} alt={`:${emoji.name}:`} loading="lazy" decoding="async" /> : emoji.name}
-          {count}
-        </li>
-      ))}
-    </ul>
-  )}
+    {(otherRooms.length > 0 || post.tags.length > 0) && (
+        <ul class="tags">
+            {otherRooms.map((r) => (
+                <li class="room">
+                    <a href={roomHref(r)}>{r}</a>
+                </li>
+            ))}
+            {post.tags.map((t) => (
+                <li>
+                    <a href={tagHref(t)}>{t}</a>
+                </li>
+            ))}
+        </ul>
+    )}
+    {post.prose && <div class="prose" set:html={renderMarkdown(post.prose)} />}
+    {post.attachments.length > 0 && (
+        <div class="attachments">
+            {post.attachments.map((a) => (
+                <Attachment attachment={a} />
+            ))}
+        </div>
+    )}
+    {post.reactions.length > 0 && (
+        <ul class="reactions">
+            {post.reactions.map(({ emoji, count }) => (
+                <li title={emoji.id ? `:${emoji.name}:` : emoji.name}>
+                    {emoji.id ? (
+                        <img
+                            src={`https://cdn.discordapp.com/emojis/${emoji.id}.${emoji.isAnimated ? "gif" : "png"}`}
+                            alt={`:${emoji.name}:`}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    ) : (
+                        emoji.name
+                    )}
+                    {count}
+                </li>
+            ))}
+        </ul>
+    )}
 </article>
