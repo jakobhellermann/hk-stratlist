@@ -3,21 +3,23 @@ const LABEL_PX = 11;
 // Rough average glyph width relative to font size.
 const CHAR_EM = 0.6;
 
-export function initMap(map) {
+import { data } from "./dom.ts";
+
+export function initMap(map: SVGSVGElement) {
   const view = map.viewBox.baseVal;
-  const storageKey = `map-view:${map.dataset.game}`;
+  const storageKey = `map-view:${data(map, "game")}`;
   const maxW = view.width * 2;
-  const labels = [...map.querySelectorAll("text.label")].map((text) => ({
+  const labels = [...map.querySelectorAll<SVGTextElement>("text.label")].map((text) => ({
     text,
     chars: text.textContent.length,
-    w: Number(text.dataset.w),
-    h: Number(text.dataset.h),
+    w: Number(data(text, "w")),
+    h: Number(data(text, "h")),
   }));
 
   const saved = sessionStorage.getItem(storageKey);
   if (saved) [view.x, view.y, view.width, view.height] = JSON.parse(saved);
 
-  function toWorld(clientX, clientY) {
+  function toWorld(clientX: number, clientY: number) {
     const rect = map.getBoundingClientRect();
     // preserveAspectRatio "xMidYMid meet": uniform scale, content centered.
     const scale = Math.max(view.width / rect.width, view.height / rect.height);
@@ -48,7 +50,7 @@ export function initMap(map) {
     });
   }
 
-  function zoomAt(clientX, clientY, factor) {
+  function zoomAt(clientX: number, clientY: number, factor: number) {
     const clamped = Math.min(Math.max(view.width * factor, MIN_W), maxW) / view.width;
     const p = toWorld(clientX, clientY);
     view.x = p.x - (p.x - view.x) * clamped;
@@ -67,9 +69,9 @@ export function initMap(map) {
     { passive: false },
   );
 
-  const pointers = new Map();
+  const pointers = new Map<number, { x: number; y: number }>();
   let dragged = false;
-  let pinchDist = null;
+  let pinchDist: number | null = null;
 
   map.addEventListener("pointerdown", (e) => {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -104,7 +106,7 @@ export function initMap(map) {
     pointers.set(e.pointerId, cur);
   });
 
-  for (const type of ["pointerup", "pointercancel"]) {
+  for (const type of ["pointerup", "pointercancel"] as const) {
     map.addEventListener(type, (e) => {
       pointers.delete(e.pointerId);
       pinchDist = null;

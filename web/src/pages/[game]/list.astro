@@ -1,44 +1,44 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { UNSORTED, gameData, games, roomTitle } from "../../lib/data.js";
+import { UNSORTED, gameData, gamePaths, roomTitle } from "../../lib/data.ts";
 
-export const getStaticPaths = () =>
-    games.map(({ slug }) => ({ params: { game: slug } }));
+export const getStaticPaths = gamePaths;
 
 const { areas, byRoom, roomHref } = gameData(Astro.params.game);
 
 const collator = new Intl.Collator(undefined, { numeric: true });
-const roomsByArea = new Map();
-for (const room of byRoom.keys()) {
-    if (room === UNSORTED) continue;
+const rooms = [...byRoom.keys()]
+    .filter((room) => room !== UNSORTED)
+    .sort(collator.compare);
+function areaOf(room: string) {
     const area = areas.get(room);
-    if (!roomsByArea.has(area)) roomsByArea.set(area, []);
-    roomsByArea.get(area).push(room);
+    if (area === undefined) throw new Error(`room ${room} is not on the map`);
+    return area;
 }
-const sortedAreas = [...roomsByArea.keys()].sort(collator.compare);
+const byArea = [...Map.groupBy(rooms, areaOf)].sort(([a], [b]) =>
+    collator.compare(a, b),
+);
+const count = (room: string) => byRoom.get(room)?.length ?? 0;
 ---
 
 <Layout title="List">
-    {sortedAreas.map((area) => (
+    {byArea.map(([area, rooms]) => (
         <section class="area">
             <h2>{area}</h2>
             <ul class="rooms">
-                {roomsByArea
-                    .get(area)
-                    .sort(collator.compare)
-                    .map((room) => (
-                        <li>
-                            <a href={roomHref(room)}>{room}</a>{" "}
-                            <span class="count">{byRoom.get(room).length}</span>
-                        </li>
-                    ))}
+                {rooms.map((room) => (
+                    <li>
+                        <a href={roomHref(room)}>{room}</a>{" "}
+                        <span class="count">{count(room)}</span>
+                    </li>
+                ))}
             </ul>
         </section>
     ))}
     <section class="area">
         <h2>
             <a href={roomHref(UNSORTED)}>{roomTitle(UNSORTED)}</a>{" "}
-            <span class="count">{byRoom.get(UNSORTED)?.length ?? 0}</span>
+            <span class="count">{count(UNSORTED)}</span>
         </h2>
     </section>
 </Layout>

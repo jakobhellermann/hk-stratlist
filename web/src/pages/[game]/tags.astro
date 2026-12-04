@@ -1,23 +1,23 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { gameData, games } from "../../lib/data.js";
+import { gameData, gamePaths } from "../../lib/data.ts";
 
-export const getStaticPaths = () =>
-    games.map(({ slug }) => ({ params: { game: slug } }));
+export const getStaticPaths = gamePaths;
 
-const { byTag, tagAliases, tagHref } = gameData(Astro.params.game);
+const { tags, tagAliases, tagHref } = gameData(Astro.params.game);
 
-const tags = [...byTag].map(([tag, posts]) => ({
-    tag,
-    count: posts.length,
-    aliases: tagAliases.get(tag) ?? [],
-}));
-tags.sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+const rows = [...tags]
+    .map(([tag, { posts }]) => ({
+        tag,
+        count: posts.length,
+        aliases: tagAliases.get(tag) ?? [],
+    }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 ---
 
 <Layout title="Tags">
     <h1>
-        Tags <span class="count">{tags.length}</span>
+        Tags <span class="count">{rows.length}</span>
     </h1>
     <div class="tag-controls">
         <input
@@ -31,7 +31,7 @@ tags.sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
         </label>
     </div>
     <ul class="tag-list" id="tag-list">
-        {tags.map(({ tag, count, aliases }) => (
+        {rows.map(({ tag, count, aliases }) => (
             <li data-tag={tag} data-search={[tag, ...aliases].join("\n")}>
                 <a href={tagHref(tag)}>{tag}</a>{" "}
                 <span class="count">{count}</span>
@@ -39,27 +39,29 @@ tags.sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
         ))}
     </ul>
     <script>
+        import { byId, data } from "../../scripts/dom.ts";
+
         const SORT_KEY = "tags-sort-alpha";
 
         function init() {
-            const search = document.getElementById("tag-search");
-            const alpha = document.getElementById("tag-sort-alpha");
             const list = document.getElementById("tag-list");
-            if (!search || search.dataset.ready) return;
-            search.dataset.ready = "";
-            const items = [...list.children];
+            if (!list || list.dataset.ready !== undefined) return;
+
+            const search = byId("tag-search", HTMLInputElement);
+            const alpha = byId("tag-sort-alpha", HTMLInputElement);
+            const items = [...list.querySelectorAll("li")];
             const byCount = [...items];
             const byName = items.toSorted((a, b) =>
-                a.dataset.tag.localeCompare(b.dataset.tag),
+                data(a, "tag").localeCompare(data(b, "tag")),
             );
             alpha.checked = localStorage.getItem(SORT_KEY) === "true";
 
-            function update() {
+            const update = () => {
                 const q = search.value.trim().toLowerCase();
                 for (const li of items)
-                    li.hidden = q !== "" && !li.dataset.search.includes(q);
+                    li.hidden = q !== "" && !data(li, "search").includes(q);
                 list.replaceChildren(...(alpha.checked ? byName : byCount));
-            }
+            };
             search.addEventListener("input", update);
             alpha.addEventListener("change", () => {
                 localStorage.setItem(SORT_KEY, String(alpha.checked));
@@ -77,15 +79,8 @@ tags.sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
             const typing =
                 e.target instanceof HTMLElement &&
                 e.target.closest("input, textarea, [contenteditable]");
-            if (
-                !search ||
-                typing ||
-                e.ctrlKey ||
-                e.metaKey ||
-                e.altKey ||
-                e.key.toLowerCase() !== "s"
-            )
-                return;
+            if (!search || typing || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key.toLowerCase() !== "s") return;
             e.preventDefault();
             search.focus();
         });

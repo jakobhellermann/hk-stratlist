@@ -1,24 +1,26 @@
 ---
-import { gameData } from "../lib/data.js";
+import { gameParam, gameUrl, type Media } from "../lib/data.ts";
+
+interface Props {
+    attachment: Media;
+}
 
 const { attachment: a } = Astro.props;
-const { gameUrl } = gameData(Astro.params.game);
+const preview = gameUrl(gameParam(Astro.params), a.preview);
 
-// Fits the media into MAX_W x MAX_H (rem) by its known aspect ratio, so its box never changes size while loading.
-// The width sits on the figure, since a percentage width on the media counts as 0 while the figure sizes to content.
+// Fits the media into MAX_W x MAX_H rem by its aspect ratio, so its box keeps its size while loading.
+// The width sits on the figure: a percentage width on the media counts as 0 while the figure sizes to its content.
 const MAX_W = 32;
 const MAX_H = 20;
-const figureStyle =
-    a.width &&
-    `width: min(100%, ${Math.min(MAX_W, (MAX_H * a.width) / a.height)}rem)`;
-const style = a.width && `aspect-ratio: ${a.width} / ${a.height}`;
+const figureStyle = `width: min(100%, ${Math.min(MAX_W, (MAX_H * a.width) / a.height)}rem)`;
+const style = `aspect-ratio: ${a.width} / ${a.height}`;
 ---
 
 <figure style={figureStyle}>
-    {a.kind === "video" && (
+    {a.kind === "video" ? (
         <video
             src={a.url}
-            data-poster={gameUrl(a.preview)}
+            data-poster={preview}
             width={a.width}
             height={a.height}
             style={style}
@@ -27,11 +29,10 @@ const style = a.width && `aspect-ratio: ${a.width} / ${a.height}`;
             controls
             preload="none"
         />
-    )}
-    {a.kind === "image" && (
+    ) : (
         <a href={a.url} target="_blank">
             <img
-                src={gameUrl(a.preview)}
+                src={preview}
                 width={a.width}
                 height={a.height}
                 style={style}

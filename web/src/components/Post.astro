@@ -1,11 +1,21 @@
 ---
 import Attachment from "./Attachment.astro";
-import { gameData } from "../lib/data.js";
-import { renderMarkdown } from "../lib/markdown.js";
+import { gameData, gameParam, type Media, type Post } from "../lib/data.ts";
+import { renderMarkdown } from "../lib/markdown.ts";
+
+interface Props {
+    post: Post;
+    /** Left out of the post's room tags. */
+    currentRoom?: string;
+}
 
 const { post, currentRoom } = Astro.props;
-const { authors, roomHref, tagHref } = gameData(Astro.params.game);
+const { authors, roomHref, tagHref } = gameData(gameParam(Astro.params));
+
 const otherRooms = post.rooms.filter((r) => r !== currentRoom);
+const media = post.attachments.filter((a): a is Media => a.kind !== "file");
+const emojiUrl = (id: string, animated = false) =>
+    `https://cdn.discordapp.com/emojis/${id}.${animated ? "gif" : "png"}`;
 ---
 
 <article class="post">
@@ -30,9 +40,9 @@ const otherRooms = post.rooms.filter((r) => r !== currentRoom);
         </ul>
     )}
     {post.prose && <div class="prose" set:html={renderMarkdown(post.prose)} />}
-    {post.attachments.length > 0 && (
+    {media.length > 0 && (
         <div class="attachments">
-            {post.attachments.map((a) => (
+            {media.map((a) => (
                 <Attachment attachment={a} />
             ))}
         </div>
@@ -43,7 +53,7 @@ const otherRooms = post.rooms.filter((r) => r !== currentRoom);
                 <li title={emoji.id ? `:${emoji.name}:` : emoji.name}>
                     {emoji.id ? (
                         <img
-                            src={`https://cdn.discordapp.com/emojis/${emoji.id}.${emoji.isAnimated ? "gif" : "png"}`}
+                            src={emojiUrl(emoji.id, emoji.isAnimated)}
                             alt={`:${emoji.name}:`}
                             loading="lazy"
                             decoding="async"

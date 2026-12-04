@@ -1,19 +1,18 @@
 ---
+import type { GetStaticPaths } from "astro";
 import Layout from "../../../layouts/Layout.astro";
 import Post from "../../../components/Post.astro";
-import { gameData, games } from "../../../lib/data.js";
+import { gameData, games } from "../../../lib/data.ts";
 
-export function getStaticPaths() {
-    return games.flatMap(({ slug: game }) =>
-        [...gameData(game).tagSlugs].map(([tag, slug]) => ({
+export const getStaticPaths = (() =>
+    games.flatMap(({ slug: game }) =>
+        [...gameData(game).tags].map(([tag, { slug, posts }]) => ({
             params: { game, slug },
-            props: { tag },
+            props: { tag, posts },
         })),
-    );
-}
+    )) satisfies GetStaticPaths;
 
-const { tag } = Astro.props;
-const posts = gameData(Astro.params.game).byTag.get(tag);
+const { tag, posts } = Astro.props;
 ---
 
 <Layout title={`#${tag}`}>

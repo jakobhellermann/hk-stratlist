@@ -1,66 +1,75 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { gameData, games } from "../../lib/data.js";
+import {
+    gameData,
+    gamePaths,
+    gameUrl,
+    type Box,
+    type Point,
+} from "../../lib/data.ts";
 
-export const getStaticPaths = () =>
-    games.map(({ slug }) => ({ params: { game: slug } }));
+export const getStaticPaths = gamePaths;
 
-const { byRoom, mapRooms, gameUrl, roomHref } = gameData(Astro.params.game);
+const { game } = Astro.params;
+const { byRoom, mapRooms, roomHref } = gameData(game);
 
-const boxArea = ([, , w, h]) => w * h;
-// Rooms without a map sprite only have a position; they are drawn as a dot of this radius.
+// Map data is y-up, SVG is y-down, so every y is negated.
+// Rooms without a map sprite only have a position and are drawn as a dot of this radius.
 const MARKER_R = 0.3;
+const PAD = 2;
 
-const rooms = mapRooms.map((room) => {
-    const count = byRoom.get(room.name)?.length ?? 0;
-    const [r, g, b] = room.color.map((c) => Math.round(c * 255));
-    const unique = (list) => [
-        ...new Map(
-            list.filter((b) => boxArea(b) > 0).map((b) => [b.join(), b]),
-        ).values(),
-    ];
-    const boxes = unique(room.boxes);
-    const label = boxes.reduce(
-        (a, b) => (boxArea(b) > boxArea(a) ? b : a),
-        [room.x, room.y, 0, 0],
-    );
-    return { ...room, boxes, count, fill: `rgb(${r} ${g} ${b})`, label };
-});
-
-// Markers sharing a position are fanned out on a small circle around it.
-const markers = new Map();
-for (const room of rooms.filter((r) => r.boxes.length === 0)) {
-    const key = `${room.x},${room.y}`;
-    if (!markers.has(key)) markers.set(key, []);
-    markers.get(key).push(room);
-}
-const markerPos = new Map();
-for (const stack of markers.values()) {
-    const spread =
-        stack.length > 1 ? (MARKER_R * 1.2 * stack.length) / Math.PI : 0;
-    stack.forEach((room, i) => {
-        const angle = (2 * Math.PI * i) / stack.length;
-        markerPos.set(room.name, [
-            room.x + spread * Math.cos(angle),
-            room.y + spread * Math.sin(angle),
-        ]);
-    });
-}
-
-// Map-data is y-up, SVG is y-down.
-const polygonPath = (poly) =>
-    "M" + poly.map(([x, y]) => `${x} ${-y}`).join("L") + "Z";
-const boxPath = ([x, y, w, h]) =>
+const boxArea = ([, , w, h]: Box) => w * h;
+const uniqueBoxes = (boxes: Box[]) => [
+    ...new Map(
+        boxes.filter((b) => boxArea(b) > 0).map((b) => [b.join(), b]),
+    ).values(),
+];
+const polygonPath = (poly: Point[]) =>
+    `M${poly.map(([x, y]) => `${x} ${-y}`).join("L")}Z`;
+const boxPath = ([x, y, w, h]: Box) =>
     polygonPath([
         [x, y],
         [x + w, y],
         [x + w, y + h],
         [x, y + h],
     ]);
-const roomArea = (room) => room.boxes.reduce((sum, b) => sum + boxArea(b), 0);
 
-// Click areas of rooms with strats: one path per sprite outline (their boxes if the sprites have none),
-// larger rooms first so smaller ones end up on top.
+const rooms = mapRooms.map((room) => {
+    const boxes = uniqueBoxes(room.boxes);
+    const [r, g, b] = room.color.map((c) => Math.round(c * 255));
+    return {
+        ...room,
+        boxes,
+        size: boxes.reduce((sum, b) => sum + boxArea(b), 0),
+        count: byRoom.get(room.name)?.length ?? 0,
+        fill: `rgb(${r} ${g} ${b})`,
+        label: boxes.reduce<Box>(
+            (a, b) => (boxArea(b) > boxArea(a) ? b : a),
+            [room.x, room.y, 0, 0],
+        ),
+    };
+});
+
+// Markers sharing a position are fanned out on a small circle around it; those with strats are drawn on top.
+const markers = [
+    ...Map.groupBy(
+        rooms.filter((room) => room.boxes.length === 0),
+        (room) => `${room.x},${room.y}`,
+    ).values(),
+]
+    .flatMap((stack) => {
+        const spread =
+            stack.length > 1 ? (MARKER_R * 1.2 * stack.length) / Math.PI : 0;
+        return stack.map((room, i) => {
+            const angle = (2 * Math.PI * i) / stack.length;
+            const cx = room.x + spread * Math.cos(angle);
+            const cy = room.y + spread * Math.sin(angle);
+            return { room, cx, cy };
+        });
+    })
+    .sort((a, b) => Number(a.room.count > 0) - Number(b.room.count > 0));
+
+// One path per sprite outline (or box, for sprites without one); larger rooms first, so smaller ones end up on top.
 const hitAreas = rooms
     .filter((room) => room.count && room.boxes.length)
     .map((room) => ({
@@ -69,24 +78,25 @@ const hitAreas = rooms
             ? room.hit.map((piece) => piece.map(polygonPath).join(""))
             : room.boxes.map(boxPath),
     }))
-    .sort((a, b) => roomArea(b.room) - roomArea(a.room));
+    .sort((a, b) => b.room.size - a.room.size);
 
-const PAD = 2;
 const minX = Math.min(...rooms.map((r) => r.x));
 const maxX = Math.max(...rooms.map((r) => r.x + r.w));
 const minY = Math.min(...rooms.map((r) => r.y));
 const maxY = Math.max(...rooms.map((r) => r.y + r.h));
-// Map-data is y-up, SVG is y-down.
 const viewBox = `${minX - PAD} ${-maxY - PAD} ${maxX - minX + 2 * PAD} ${maxY - minY + 2 * PAD}`;
+
+const strats = (room: { name: string; count: number }) =>
+    `${room.name} · ${room.count} strats`;
 ---
 
 <Layout wide>
-    <svg class="map" viewBox={viewBox} data-game={Astro.params.game}>
+    <svg class="map" viewBox={viewBox} data-game={game}>
         <g class="sprites">
             {rooms.flatMap((room) =>
                 room.sprites.map((s) => (
                     <image
-                        href={gameUrl(`map/${s.file}`)}
+                        href={gameUrl(game, `map/${s.file}`)}
                         x={s.x}
                         y={-(s.y + s.h)}
                         width={s.w}
@@ -97,40 +107,37 @@ const viewBox = `${minX - PAD} ${-maxY - PAD} ${maxX - minX + 2 * PAD} ${maxY - 
                 )),
             )}
         </g>
-        {rooms
-            .filter((room) => room.boxes.length === 0)
-            .toSorted((a, b) => (a.count > 0) - (b.count > 0))
-            .map((room) => {
-                const [cx, cy] = markerPos.get(room.name);
-                const dot = (
+        {markers.map(({ room, cx, cy }) =>
+            room.count ? (
+                <a href={roomHref(room.name)}>
                     <circle
                         cx={cx}
                         cy={-cy}
                         r={MARKER_R}
                         fill={room.fill}
-                        class:list={["room", { "has-strats": room.count }]}
+                        class="room has-strats"
                     />
-                );
-                const title =
-                    <title>{room.count ? `${room.name} · ${room.count} strats` : room.name}</title>;
-                return room.count ? (
-                    <a href={roomHref(room.name)}>
-                        {dot}
-                        {title}
-                    </a>
-                ) : (
-                    <g>
-                        {dot}
-                        {title}
-                    </g>
-                );
-            })}
+                    <title>{strats(room)}</title>
+                </a>
+            ) : (
+                <g>
+                    <circle
+                        cx={cx}
+                        cy={-cy}
+                        r={MARKER_R}
+                        fill={room.fill}
+                        class="room"
+                    />
+                    <title>{room.name}</title>
+                </g>
+            ),
+        )}
         {hitAreas.map(({ room, pieces }) => (
             <a href={roomHref(room.name)} class="hit">
                 {pieces.map((d) => (
                     <path d={d} fill-rule="evenodd" />
                 ))}
-                <title>{`${room.name} · ${room.count} strats`}</title>
+                <title>{strats(room)}</title>
             </a>
         ))}
         <g class="labels">
@@ -148,11 +155,11 @@ const viewBox = `${minX - PAD} ${-maxY - PAD} ${maxX - minX + 2 * PAD} ${maxY - 
         </g>
     </svg>
     <script>
-        import { initMap } from "../../scripts/map.js";
+        import { initMap } from "../../scripts/map.ts";
 
         function init() {
-            const map = document.querySelector("svg.map");
-            if (map && !map.dataset.ready) initMap(map);
+            const map = document.querySelector<SVGSVGElement>("svg.map");
+            if (map && map.dataset.ready === undefined) initMap(map);
         }
         // after-swap runs before the new page is painted; the direct call covers the first load of this module.
         document.addEventListener("astro:after-swap", init);

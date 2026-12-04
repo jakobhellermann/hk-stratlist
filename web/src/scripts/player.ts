@@ -1,9 +1,11 @@
+import { data } from "./dom.ts";
+
 const VOLUME = 0.25;
 const SEEK_SECONDS = 1;
 const SEEK_SECONDS_SHIFT = 5;
 
 /** The video that keyboard shortcuts act on: the one last played or clicked. */
-let active = null;
+let active: HTMLVideoElement | null = null;
 
 const POSTER_MARGIN_PX = 1000;
 
@@ -11,13 +13,17 @@ const POSTER_MARGIN_PX = 1000;
 const posterLoader = new IntersectionObserver(
   (entries) => {
     for (const { isIntersecting, target } of entries) {
-      if (!isIntersecting) continue;
-      target.poster = target.dataset.poster;
+      if (!isIntersecting || !(target instanceof HTMLVideoElement)) continue;
+      showPoster(target);
       posterLoader.unobserve(target);
     }
   },
   { rootMargin: `${POSTER_MARGIN_PX}px` },
 );
+
+function showPoster(video: HTMLVideoElement) {
+  video.poster = data(video, "poster");
+}
 
 function setup() {
   posterLoader.disconnect();
@@ -25,8 +31,7 @@ function setup() {
     video.volume = VOLUME;
     // The observer only reports after a few frames, which on long pages comes noticeably late for visible videos.
     const { top, bottom } = video.getBoundingClientRect();
-    if (bottom > -POSTER_MARGIN_PX && top < innerHeight + POSTER_MARGIN_PX)
-      video.poster = video.dataset.poster;
+    if (bottom > -POSTER_MARGIN_PX && top < innerHeight + POSTER_MARGIN_PX) showPoster(video);
     else posterLoader.observe(video);
   }
 }
@@ -58,8 +63,8 @@ window.addEventListener(
   "keydown",
   (e) => {
     if (!active?.isConnected || e.ctrlKey || e.metaKey || e.altKey) return;
-    const frame = 1 / Number(active.dataset.fps);
-    let delta;
+    const frame = 1 / Number(data(active, "fps"));
+    let delta: number;
     switch (e.key) {
       case "ArrowLeft":
         delta = -(e.shiftKey ? SEEK_SECONDS_SHIFT : SEEK_SECONDS);

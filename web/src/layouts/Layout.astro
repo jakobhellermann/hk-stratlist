@@ -1,11 +1,16 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
-import { gameData, games } from "../lib/data.js";
+import { gameData, gameParam, gameUrl, games } from "../lib/data.ts";
+
+interface Props {
+    title?: string;
+    wide?: boolean;
+}
 
 const { title, wide = false } = Astro.props;
-const { game } = Astro.params;
-const { gameUrl, updated } = gameData(game);
+const game = gameParam(Astro.params);
+const { updated } = gameData(game);
 ---
 
 <!doctype html>
@@ -18,10 +23,10 @@ const { gameUrl, updated } = gameData(game);
     </head>
     <body class:list={{ wide }}>
         <header>
-            <a href={gameUrl("")}>#strats</a>
+            <a href={gameUrl(game, "")}>#strats</a>
             <nav>
-                <a href={gameUrl("list/")}>List</a>{" "}
-                <a href={gameUrl("tags/")}>Tags</a>
+                <a href={gameUrl(game, "list/")}>List</a>{" "}
+                <a href={gameUrl(game, "tags/")}>Tags</a>
             </nav>
             <time class="updated" datetime={updated}>
                 Updated {updated.slice(0, 10)}
@@ -29,7 +34,7 @@ const { gameUrl, updated } = gameData(game);
             <nav class="games">
                 {games.map(({ slug, label }) => (
                     <a
-                        href={gameData(slug).gameUrl("")}
+                        href={gameUrl(slug, "")}
                         data-game={slug}
                         title={label}
                         aria-current={slug === game ? "page" : undefined}
@@ -44,8 +49,8 @@ const { gameUrl, updated } = gameData(game);
             <slot />
         </main>
         <script>
-            import "../scripts/player.js";
-            import "../scripts/spoiler.js";
+            import "../scripts/player.ts";
+            import "../scripts/spoiler.ts";
         </script>
     </body>
 </html>
