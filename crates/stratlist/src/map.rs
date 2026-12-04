@@ -6,14 +6,84 @@
 //! of the room drawing: they are drawn and clickable, but only the room's own sprites define its box.
 
 use std::collections::{BTreeMap, HashSet};
+use std::path::Path;
 
+use anyhow::{Result, bail};
+use games::TagRules;
 use serde::{Deserialize, Serialize};
+
+use crate::normalize::room_spelling;
+use crate::read_json;
 
 type Polygon = Vec<[f64; 2]>;
 
+pub struct Map {
+    pub rooms: Vec<MapRoom>,
+    /// Entries that matched no loadable scene and are kept as rooms of their own.
+    pub orphans: Vec<String>,
+    /// Lowercased name of every entry -> its room name.
+    room_names: BTreeMap<String, String>,
+}
+
+impl Map {
+    /// Reads `game/map-entries.json` and `game/scenes.json`, as written by map-export.
+    pub fn load(data_dir: &Path) -> Result<Map> {
+        let entries: Vec<MapEntry> = read_json(&data_dir.join("game/map-entries.json"))?;
+        let loadable: HashSet<String> =
+            read_json::<Vec<String>>(&data_dir.join("game/scenes.json"))?
+                .into_iter()
+                .map(|scene| scene.to_lowercase())
+                .collect();
+
+        let room_names = entries
+            .iter()
+            .map(|entry| {
+                let name = clean_name(&entry.name);
+                let scene = scene_of(&name, &loadable).unwrap_or_else(|| name.clone());
+                (name.to_lowercase(), scene)
+            })
+            .collect();
+        let (rooms, orphans) = group(entries, &loadable);
+
+        Ok(Map {
+            rooms,
+            orphans,
+            room_names,
+        })
+    }
+
+    /// Fails if a sprite file is missing in `dir`.
+    pub fn check_sprites(&self, dir: &Path, slug: &str) -> Result<()> {
+        let missing: Vec<&str> = self
+            .rooms
+            .iter()
+            .flat_map(|room| &room.sprites)
+            .map(|sprite| sprite.file.as_str())
+            .filter(|file| !dir.join(file).exists())
+            .collect();
+        if !missing.is_empty() {
+            bail!(
+                "{} map sprites missing in {} (run `just map {slug}`): {:?}",
+                missing.len(),
+                dir.display(),
+                &missing[..missing.len().min(5)]
+            );
+        }
+        Ok(())
+    }
+
+    /// The room a (lowercased) tag names, if any.
+    pub fn room(&self, tag: &str, rules: &TagRules) -> Option<&str> {
+        self.room_names
+            .get(tag)
+            .or_else(|| self.room_names.get(&room_spelling(tag, rules)))
+            .map(String::as_str)
+    }
+}
+
 #[derive(Deserialize)]
-pub struct MapEntry {
-    pub name: String,
+struct MapEntry {
+    name: String,
     area: String,
     x: f64,
     y: f64,
@@ -33,7 +103,7 @@ pub struct Sprite {
     y: f64,
     w: f64,
     h: f64,
-    pub file: String,
+    file: String,
 }
 
 impl MapEntry {
@@ -51,8 +121,8 @@ impl MapEntry {
 
 #[derive(Serialize)]
 pub struct MapRoom {
-    pub name: String,
-    pub area: String,
+    name: String,
+    area: String,
     color: [f64; 4],
     x: f64,
     y: f64,
@@ -64,10 +134,37 @@ pub struct MapRoom {
     /// can consist of several polygons (holes), so pieces are kept apart.
     hit: Vec<Vec<Polygon>>,
     /// Own and segment sprites, in map-data order.
-    pub sprites: Vec<Sprite>,
+    sprites: Vec<Sprite>,
 }
 
 impl MapRoom {
+    fn new(name: String, entry: &MapEntry) -> MapRoom {
+        MapRoom {
+            name,
+            area: entry.area.clone(),
+            color: entry.color,
+            x: entry.x,
+            y: entry.y,
+            w: entry.w,
+            h: entry.h,
+            boxes: Vec::new(),
+            hit: Vec::new(),
+            sprites: Vec::new(),
+        }
+    }
+
+    /// Grows the room's bounds to cover `entry`, which is one of its own sprites.
+    fn add_bounds(&mut self, entry: &MapEntry) {
+        let x1 = (self.x + self.w).max(entry.x + entry.w);
+        let y1 = (self.y + self.h).max(entry.y + entry.h);
+        self.x = self.x.min(entry.x);
+        self.y = self.y.min(entry.y);
+        self.w = x1 - self.x;
+        self.h = y1 - self.y;
+        self.boxes
+            .push([entry.x, entry.y, entry.w, entry.h].map(round));
+    }
+
     /// Adds an entry's sprite and its outline (click area) to the room's drawing.
     fn add_drawing(&mut self, entry: MapEntry) {
         self.sprites.extend(entry.sprite());
@@ -94,7 +191,7 @@ fn clean_name(name: &str) -> String {
 
 /// `loadable` holds lowercased scene names; scene names differ in case from map entries
 /// (`Abandoned_town` / `Abandoned_Town`), so matching ignores case and keeps the map's spelling.
-pub fn scene_of(name: &str, loadable: &HashSet<String>) -> Option<String> {
+fn scene_of(name: &str, loadable: &HashSet<String>) -> Option<String> {
     let parts: Vec<&str> = name.split('_').collect();
     (1..=parts.len())
         .rev()
@@ -106,9 +203,8 @@ fn round(v: f64) -> f64 {
     (v * 100.0).round() / 100.0
 }
 
-/// Returns the grouped rooms and the names of entries that matched no loadable scene. Those are
-/// kept as rooms of their own.
-pub fn group(entries: Vec<MapEntry>, loadable: &HashSet<String>) -> (Vec<MapRoom>, Vec<String>) {
+/// Returns the grouped rooms and the names of entries that matched no loadable scene.
+fn group(entries: Vec<MapEntry>, loadable: &HashSet<String>) -> (Vec<MapRoom>, Vec<String>) {
     let mut rooms: BTreeMap<String, MapRoom> = BTreeMap::new();
     let mut orphans = Vec::new();
     let mut segments: Vec<(String, MapEntry)> = Vec::new();
@@ -123,31 +219,14 @@ pub fn group(entries: Vec<MapEntry>, loadable: &HashSet<String>) -> (Vec<MapRoom
             segments.push((scene, entry));
             continue;
         }
-        let bbox = [entry.x, entry.y, entry.w, entry.h].map(round);
 
-        let room = rooms.entry(scene.clone()).or_insert_with(|| MapRoom {
-            name: scene.clone(),
-            area: entry.area.clone(),
-            color: entry.color,
-            x: entry.x,
-            y: entry.y,
-            w: entry.w,
-            h: entry.h,
-            boxes: Vec::new(),
-            hit: Vec::new(),
-            sprites: Vec::new(),
-        });
-        let (x1, y1) = (
-            (room.x + room.w).max(entry.x + entry.w),
-            (room.y + room.h).max(entry.y + entry.h),
-        );
-        room.x = room.x.min(entry.x);
-        room.y = room.y.min(entry.y);
-        room.w = x1 - room.x;
-        room.h = y1 - room.y;
-        room.boxes.push(bbox);
+        let room = rooms
+            .entry(scene.clone())
+            .or_insert_with(|| MapRoom::new(scene, &entry));
+        room.add_bounds(&entry);
         room.add_drawing(entry);
     }
+
     for (scene, entry) in segments {
         rooms
             .get_mut(&scene)
@@ -156,20 +235,6 @@ pub fn group(entries: Vec<MapEntry>, loadable: &HashSet<String>) -> (Vec<MapRoom
     }
 
     (rooms.into_values().collect(), orphans)
-}
-
-/// Lowercased name of every entry -> its room name.
-pub fn lookup(
-    names: impl Iterator<Item = String>,
-    loadable: &HashSet<String>,
-) -> BTreeMap<String, String> {
-    names
-        .map(|n| {
-            let name = clean_name(&n);
-            let scene = scene_of(&name, loadable).unwrap_or_else(|| name.clone());
-            (name.to_lowercase(), scene)
-        })
-        .collect()
 }
 
 #[cfg(test)]

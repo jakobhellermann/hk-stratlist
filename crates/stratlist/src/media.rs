@@ -7,10 +7,10 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-use anyhow::{Context, Error, Result, bail};
+use anyhow::{Context, Result, bail};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -106,11 +106,10 @@ impl Cache {
         self.entries.contains_key(id) && self.public_dir.join(Self::preview_rel(id)).exists()
     }
 
-    /// Generates previews for all uncached attachments. Every attachment is attempted; failures are
-    /// returned together after the successful ones have been saved to the cache.
-    pub fn fill(&mut self, sources: Vec<&Source>) -> Result<(), Vec<Error>> {
+    /// Generates previews for all uncached attachments. Every attachment is attempted, and the
+    /// successful ones are saved to the cache before failing.
+    pub fn fill<'a>(&mut self, sources: impl Iterator<Item = &'a Source>) -> Result<()> {
         let mut todo: Vec<&Source> = sources
-            .into_iter()
             .filter(|a| a.kind() != Kind::File && !self.is_cached(&a.id))
             .collect();
         todo.sort_by_key(|a| &a.id);
@@ -120,7 +119,7 @@ impl Cache {
         }
         println!("generating {} previews...", todo.len());
 
-        let done = Mutex::new(0usize);
+        let done = AtomicUsize::new(0);
         let pool = rayon::ThreadPoolBuilder::new()
             .num_threads(PARALLEL_DOWNLOADS)
             .build()
@@ -131,10 +130,9 @@ impl Cache {
                     let out = self.public_dir.join(Self::preview_rel(&a.id));
                     let result =
                         generate(a, &out).with_context(|| format!("{} ({})", a.name, a.id));
-                    let mut done = done.lock().expect("progress lock");
-                    *done += 1;
-                    if *done % 50 == 0 {
-                        println!("  {}/{}", *done, todo.len());
+                    let done = done.fetch_add(1, Ordering::Relaxed) + 1;
+                    if done % 50 == 0 {
+                        println!("  {done}/{}", todo.len());
                     }
                     (a.id.as_str(), result)
                 })
@@ -153,11 +151,14 @@ impl Cache {
         if let Err(e) = self.save() {
             errors.push(e);
         }
-        if errors.is_empty() {
-            Ok(())
-        } else {
-            Err(errors)
+
+        for e in &errors {
+            eprintln!("preview failed: {e:#}");
         }
+        if !errors.is_empty() {
+            bail!("{} previews failed", errors.len());
+        }
+        Ok(())
     }
 
     fn save(&self) -> Result<()> {
@@ -192,7 +193,7 @@ fn generate(a: &Source, out: &Path) -> Result<Meta> {
     );
     run(Command::new("ffmpeg")
         .args(["-v", "error", "-nostdin", "-y"])
-        .args(["-rw_timeout", &IO_TIMEOUT.as_micros().to_string()])
+        .args(["-rw_timeout", &rw_timeout()])
         .args(["-i", &a.url, "-frames:v", "1", "-vf", &scale])
         .args(["-c:v", "libwebp", "-quality", "80"])
         .arg(out))?;
@@ -226,7 +227,7 @@ fn probe(input: &str) -> Result<Stream> {
     }
     let out = run(Command::new("ffprobe")
         .args(["-v", "error", "-select_streams", "v:0"])
-        .args(["-rw_timeout", &IO_TIMEOUT.as_micros().to_string()])
+        .args(["-rw_timeout", &rw_timeout()])
         .args([
             "-show_entries",
             "stream=width,height,avg_frame_rate",
@@ -238,20 +239,19 @@ fn probe(input: &str) -> Result<Stream> {
     probe.streams.into_iter().next().context("no video stream")
 }
 
+/// ffprobe's `num/den` frame rate.
 fn parse_rate(rate: &str) -> Result<f64> {
-    let (num, den) = rate
+    let parsed = rate
         .split_once('/')
-        .with_context(|| format!("bad frame rate {rate}"))?;
-    let (num, den): (f64, f64) = (
-        num.parse()
-            .with_context(|| format!("bad frame rate {rate}"))?,
-        den.parse()
-            .with_context(|| format!("bad frame rate {rate}"))?,
-    );
-    if den == 0.0 || num == 0.0 {
-        bail!("bad frame rate {rate}");
+        .and_then(|(num, den)| Some((num.parse::<f64>().ok()?, den.parse::<f64>().ok()?)));
+    match parsed {
+        Some((num, den)) if num != 0.0 && den != 0.0 => Ok(num / den),
+        _ => bail!("bad frame rate {rate}"),
     }
-    Ok(num / den)
+}
+
+fn rw_timeout() -> String {
+    IO_TIMEOUT.as_micros().to_string()
 }
 
 fn run(cmd: &mut Command) -> Result<Vec<u8>> {

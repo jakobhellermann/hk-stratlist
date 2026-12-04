@@ -8,8 +8,8 @@
 //! * Tags live on the first line, each introduced by `#`, and may be
 //!   multi-word (e.g. `#true ending`, `#cogwork dancers`).
 //! * Prose is everything that is *not* a tag. It is usually separated by a
-//!   newline, but can also follow the last tag inline on the first line — in
-//!   that case we use the length heuristic: a tag is short (<= 4 words),
+//!   newline, but can also follow the last tag inline on the first line. In
+//!   that case a length heuristic applies: a tag is short (<= 4 words),
 //!   prose is longer. If the line ends in such a long segment, the first long
 //!   segment ends the tags: its first word is a tag, the rest of the line
 //!   (including any later `#`) is prose. Long segments followed by short ones
@@ -30,21 +30,18 @@ const MAX_TAG_WORDS: usize = 4;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParsedPost {
-    /// Normalized tags in the order they appeared.
+    /// Lowercased, in order of appearance.
     pub tags: Vec<String>,
-    /// Free-form description, if any.
     pub prose: Option<String>,
 }
 
-/// Parse a single message's content. Returns `None` for messages that carry no
-/// tags (pure discussion), i.e. content that does not start with `#`.
+/// `None` for messages without tags, i.e. not starting with `#`.
 pub fn parse_content(content: &str) -> Option<ParsedPost> {
     let trimmed = content.trim();
     if !trimmed.starts_with('#') {
         return None;
     }
 
-    // Tags live on the first line; everything after the first newline is prose.
     let (first_line, rest) = match trimmed.split_once('\n') {
         Some((first, rest)) => (first.trim_end(), rest.trim()),
         None => (trimmed, ""),
@@ -106,14 +103,16 @@ pub fn parse_content(content: &str) -> Option<ParsedPost> {
         inline_prose.push(after_mention);
     }
     let inline_prose = inline_prose.join(" ");
-    let prose = match (inline_prose.is_empty(), rest.is_empty()) {
-        (false, true) => Some(inline_prose),
-        (false, false) => Some(format!("{inline_prose}\n{rest}")),
-        (true, true) => None,
-        (true, false) => Some(rest.to_string()),
-    };
+    let prose = [inline_prose.as_str(), rest]
+        .into_iter()
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n");
 
-    Some(ParsedPost { tags, prose })
+    Some(ParsedPost {
+        tags,
+        prose: (!prose.is_empty()).then_some(prose),
+    })
 }
 
 /// Splits `tag (aside)` into the tag and `(aside)`.
@@ -140,34 +139,15 @@ pub fn is_roomlike(tag: &str) -> bool {
     let Some((prefix, last)) = tag.rsplit_once('_') else {
         return false;
     };
-    // prefix segments must all be non-empty and alphabetic
-    if prefix.is_empty()
-        || prefix
-            .split('_')
-            .any(|s| s.is_empty() || !s.chars().all(|c| c.is_ascii_alphabetic()))
-    {
-        return false;
-    }
-    // last segment: digits, optionally followed by exactly one letter
-    let mut chars = last.chars();
-    let mut seen_digit = false;
-    let mut seen_trailing_letter = false;
-    for c in chars.by_ref() {
-        if c.is_ascii_digit() {
-            if seen_trailing_letter {
-                return false; // letter must be last
-            }
-            seen_digit = true;
-        } else if c.is_ascii_alphabetic() {
-            if seen_trailing_letter {
-                return false; // at most one trailing letter
-            }
-            seen_trailing_letter = true;
-        } else {
-            return false;
-        }
-    }
-    seen_digit
+    let number = last
+        .strip_suffix(|c: char| c.is_ascii_alphabetic())
+        .unwrap_or(last);
+
+    prefix
+        .split('_')
+        .all(|word| !word.is_empty() && word.chars().all(|c| c.is_ascii_alphabetic()))
+        && !number.is_empty()
+        && number.chars().all(|c| c.is_ascii_digit())
 }
 
 #[cfg(test)]

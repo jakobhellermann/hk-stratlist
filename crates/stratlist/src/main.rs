@@ -1,70 +1,33 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
-use anyhow::{Context, Result, bail};
-use games::Game;
+use anyhow::{Context, Result};
+use games::{Game, TagRules};
+use serde::Serialize;
 use serde::de::DeserializeOwned;
-use serde::{Deserialize, Serialize};
 
+use discord::{Export, Message, Reaction};
+use map::Map;
+use parser::{ParsedPost, is_roomlike, parse_content};
+
+mod discord;
 mod map;
 mod media;
 mod normalize;
 mod parser;
-use parser::{is_roomlike, parse_content};
 
-#[derive(Deserialize)]
-struct Export {
-    guild: Id,
-    channel: Id,
-    #[serde(rename = "exportedAt")]
-    exported_at: String,
-    messages: Vec<Message>,
-}
-
-#[derive(Deserialize)]
-struct Id {
-    id: String,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Message {
-    id: String,
-    timestamp: String,
-    author: User,
-    content: String,
-    attachments: Vec<media::Source>,
-    mentions: Vec<User>,
-    reactions: Vec<Reaction>,
-}
-
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Reaction {
-    emoji: Emoji,
-    count: u32,
-}
-
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Emoji {
-    /// Empty for unicode emoji.
-    #[serde(skip_serializing_if = "String::is_empty")]
-    id: String,
-    /// The emoji itself for unicode emoji.
-    name: String,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    is_animated: bool,
-}
-
-#[derive(Deserialize)]
-struct User {
-    id: String,
-    nickname: String,
+#[derive(Serialize)]
+struct Strats<'a> {
+    /// When the messages were last fetched from Discord.
+    updated: &'a str,
+    /// Author user id -> nickname in their newest message, so renames apply to older posts too.
+    authors: BTreeMap<&'a str, &'a str>,
+    /// Canonical tag -> variants normalized into it.
+    aliases: BTreeMap<String, Vec<String>>,
+    posts: Vec<Post<'a>>,
 }
 
 #[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
 struct Post<'a> {
     id: &'a str,
     /// Permalink to the message in Discord.
@@ -81,132 +44,120 @@ struct Post<'a> {
     reactions: &'a [Reaction],
 }
 
-#[derive(Serialize)]
-struct Strats<'a> {
-    /// When the messages were last fetched from Discord.
-    updated: &'a str,
-    /// Author user id -> nickname in their newest message, so renames apply to older posts too.
-    authors: BTreeMap<&'a str, &'a str>,
-    /// Canonical tag -> variants normalized into it.
-    aliases: BTreeMap<String, Vec<String>>,
-    posts: Vec<Post<'a>>,
-}
-
-fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T> {
-    let contents =
-        std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
-    serde_json::from_str(&contents).with_context(|| format!("parsing {}", path.display()))
-}
-
 fn main() -> Result<()> {
     let slug = std::env::args().nth(1).context("usage: stratlist <game>")?;
     let game = Game::load(&slug)?;
-    let out_dir = game.data_dir();
+    let data_dir = game.data_dir();
     let public_dir = game.public_dir();
 
-    let export: Export = read_json(&out_dir.join("export/strats.json"))?;
-    let messages = &export.messages;
-    // Both written by map-export from the game files.
-    let entries: Vec<map::MapEntry> = read_json(&out_dir.join("game/map-entries.json"))?;
-    let loadable: HashSet<String> = read_json::<Vec<String>>(&out_dir.join("game/scenes.json"))?
+    let export: Export = read_json(&data_dir.join("export/strats.json"))?;
+    let map = Map::load(&data_dir)?;
+
+    let tagged: Vec<(&Message, ParsedPost)> = export
+        .messages
+        .iter()
+        .filter_map(|msg| Some((msg, parse_content(&msg.plain_content())?)))
+        .collect();
+
+    let mut media = media::Cache::open(&data_dir.join("media.json"), &public_dir)?;
+    media.fill(tagged.iter().flat_map(|(msg, _)| &msg.attachments))?;
+
+    let mut posts: Vec<Post> = tagged
         .into_iter()
-        .map(|scene| scene.to_lowercase())
+        .map(|(msg, parsed)| post(&export, msg, parsed, &map, &game.tags, &media))
         .collect();
-    let canonical = map::lookup(entries.iter().map(|e| e.name.clone()), &loadable);
-    let (rooms, orphans) = map::group(entries, &loadable);
-
-    // Messages are in chronological order, so later nicknames win.
-    let author_names: HashMap<&str, &str> = messages
-        .iter()
-        .map(|m| (m.author.id.as_str(), m.author.nickname.as_str()))
-        .collect();
-
-    let tagged: Vec<(&Message, parser::ParsedPost)> = messages
-        .iter()
-        .filter_map(|m| {
-            Some((
-                m,
-                parse_content(&replace_custom_emoji(&resolve_mentions(m)))?,
-            ))
-        })
-        .collect();
-
-    let mut media_cache = media::Cache::open(&out_dir.join("media.json"), &public_dir)?;
-    if let Err(errors) = media_cache.fill(tagged.iter().flat_map(|(m, _)| &m.attachments).collect())
-    {
-        for e in &errors {
-            eprintln!("preview failed: {e:#}");
-        }
-        bail!("{} previews failed", errors.len());
-    }
-
-    let total = messages.len();
-    let mut posts = Vec::new();
-
-    for (msg, parsed) in tagged {
-        let mut post_rooms = Vec::new();
-        let mut post_tags = Vec::new();
-        for tag in parsed.tags {
-            let room = canonical
-                .get(&tag)
-                .or_else(|| canonical.get(&normalize::room_spelling(&tag, &game.tags)));
-            match room.map(String::as_str) {
-                Some(room) if !post_rooms.contains(&room) => post_rooms.push(room),
-                Some(_) => {}
-                None => {
-                    let tag = normalize::normalize_tag(&tag, &game.tags);
-                    if !post_tags.contains(&tag) {
-                        post_tags.push(tag);
-                    }
-                }
-            }
-        }
-        posts.push(Post {
-            id: &msg.id,
-            link: format!(
-                "https://discord.com/channels/{}/{}/{}",
-                export.guild.id, export.channel.id, msg.id
-            ),
-            author: &msg.author.id,
-            date: &msg.timestamp,
-            rooms: post_rooms,
-            tags: post_tags,
-            prose: parsed
-                .prose
-                .map(|p| link_channel_mentions(&p, &export.guild.id)),
-            attachments: msg
-                .attachments
-                .iter()
-                .map(|a| media_cache.attachment(a))
-                .collect(),
-            reactions: &msg.reactions,
-        });
-    }
 
     let space_variants =
         normalize::space_variants(posts.iter().flat_map(|p| p.tags.iter().map(String::as_str)));
     for post in &mut posts {
-        let mut tags: Vec<String> = Vec::new();
+        let mut tags = Vec::new();
         for tag in post.tags.drain(..) {
-            let tag = space_variants.get(&tag).cloned().unwrap_or(tag);
-            if !tags.contains(&tag) {
-                tags.push(tag);
-            }
+            push_unique(&mut tags, space_variants.get(&tag).cloned().unwrap_or(tag));
         }
         post.tags = tags;
     }
-    let mut aliases: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    for (canonical, variants) in &game.tags.synonyms {
-        let entry = aliases.entry(canonical.clone()).or_default();
-        entry.extend(variants.iter().cloned());
-    }
-    for (variant, canonical) in &space_variants {
-        aliases
-            .entry(canonical.clone())
-            .or_default()
-            .push(variant.clone());
+
+    print_report(export.messages.len(), &posts, &map.orphans);
+
+    let strats = Strats {
+        updated: &export.exported_at,
+        authors: newest_nicknames(&export.messages, &posts),
+        aliases: aliases(&game.tags, space_variants),
+        posts,
+    };
+    write(
+        &data_dir.join("strats.json"),
+        serde_json::to_string_pretty(&strats)?,
+    )?;
+    map.check_sprites(&public_dir.join("map"), &game.slug)?;
+    write(
+        &data_dir.join("map.json"),
+        serde_json::to_string(&map.rooms)?,
+    )?;
+    println!("\nwrote {}/{{strats,map}}.json", data_dir.display());
+
+    Ok(())
+}
+
+fn post<'a>(
+    export: &Export,
+    msg: &'a Message,
+    parsed: ParsedPost,
+    map: &'a Map,
+    rules: &TagRules,
+    media: &media::Cache,
+) -> Post<'a> {
+    let mut rooms = Vec::new();
+    let mut tags = Vec::new();
+    for tag in parsed.tags {
+        match map.room(&tag, rules) {
+            Some(room) => push_unique(&mut rooms, room),
+            None => push_unique(&mut tags, normalize::normalize_tag(&tag, rules)),
+        }
     }
 
+    Post {
+        id: &msg.id,
+        link: export.link(msg),
+        author: &msg.author.id,
+        date: &msg.timestamp,
+        rooms,
+        tags,
+        prose: parsed.prose.map(|p| export.link_channel_mentions(&p)),
+        attachments: msg
+            .attachments
+            .iter()
+            .map(|a| media.attachment(a))
+            .collect(),
+        reactions: &msg.reactions,
+    }
+}
+
+/// Messages are in chronological order, so later nicknames win.
+fn newest_nicknames<'a>(messages: &'a [Message], posts: &[Post<'a>]) -> BTreeMap<&'a str, &'a str> {
+    let nicknames: HashMap<&str, &str> = messages
+        .iter()
+        .map(|m| (m.author.id.as_str(), m.author.nickname.as_str()))
+        .collect();
+    posts
+        .iter()
+        .map(|p| (p.author, nicknames[p.author]))
+        .collect()
+}
+
+/// Canonical tag -> its synonyms from `rules` and its space variants.
+fn aliases(
+    rules: &TagRules,
+    space_variants: BTreeMap<String, String>,
+) -> BTreeMap<String, Vec<String>> {
+    let mut aliases = rules.synonyms.clone();
+    for (variant, canonical) in space_variants {
+        aliases.entry(canonical).or_default().push(variant);
+    }
+    aliases
+}
+
+fn print_report(total: usize, posts: &[Post], orphans: &[String]) {
     let mut tag_counts: BTreeMap<&str, usize> = BTreeMap::new();
     for tag in posts.iter().flat_map(|p| &p.tags) {
         *tag_counts.entry(tag).or_default() += 1;
@@ -214,8 +165,8 @@ fn main() -> Result<()> {
     // Rooms are matched before tags are kept, so room-like tags are unknown rooms.
     let mut unmatched: Vec<(&str, usize)> = tag_counts
         .iter()
-        .filter(|(t, _)| is_roomlike(t))
-        .map(|(t, c)| (*t, *c))
+        .filter(|(tag, _)| is_roomlike(tag))
+        .map(|(tag, count)| (*tag, *count))
         .collect();
     unmatched.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
 
@@ -233,142 +184,23 @@ fn main() -> Result<()> {
     }
 
     println!("\nmap entries without a loadable scene (kept as own rooms):");
-    for name in &orphans {
+    for name in orphans {
         println!("  {name}");
     }
-
-    let strats = Strats {
-        updated: &export.exported_at,
-        authors: posts
-            .iter()
-            .map(|p| (p.author, author_names[p.author]))
-            .collect(),
-        aliases,
-        posts,
-    };
-    let write = |name: &str, contents: String| {
-        let path = out_dir.join(name);
-        std::fs::write(&path, contents).with_context(|| format!("writing {}", path.display()))
-    };
-    write("strats.json", serde_json::to_string_pretty(&strats)?)?;
-    let sprite_dir = public_dir.join("map");
-    let missing: Vec<&str> = rooms
-        .iter()
-        .flat_map(|r| &r.sprites)
-        .map(|s| s.file.as_str())
-        .filter(|file| !sprite_dir.join(file).exists())
-        .collect();
-    if !missing.is_empty() {
-        bail!(
-            "{} map sprites missing in {} (run `just map {}`): {:?}",
-            missing.len(),
-            sprite_dir.display(),
-            game.slug,
-            &missing[..missing.len().min(5)]
-        );
-    }
-    write("map.json", serde_json::to_string(&rooms)?)?;
-    println!("\nwrote {}/{{strats,map}}.json", out_dir.display());
-
-    Ok(())
 }
 
-/// Content with `<@id>` / `<@!id>` user mentions replaced by `@nickname`.
-fn resolve_mentions(msg: &Message) -> String {
-    msg.mentions
-        .iter()
-        .fold(msg.content.clone(), |content, user| {
-            let name = format!("@{}", user.nickname);
-            content
-                .replace(&format!("<@{}>", user.id), &name)
-                .replace(&format!("<@!{}>", user.id), &name)
-        })
+fn push_unique<T: PartialEq>(items: &mut Vec<T>, item: T) {
+    if !items.contains(&item) {
+        items.push(item);
+    }
 }
 
-/// Replaces channel/thread mentions `<#id>` with a link to that channel.
-fn link_channel_mentions(text: &str, guild: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(start) = rest.find("<#") {
-        out.push_str(&rest[..start]);
-        let tail = &rest[start + 2..];
-        match tail.split_once('>') {
-            Some((id, after)) if !id.is_empty() && id.chars().all(|c| c.is_ascii_digit()) => {
-                out.push_str(&format!("https://discord.com/channels/{guild}/{id}"));
-                rest = after;
-            }
-            _ => {
-                out.push_str("<#");
-                rest = tail;
-            }
-        }
-    }
-    out.push_str(rest);
-    out
+fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T> {
+    let contents =
+        std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+    serde_json::from_str(&contents).with_context(|| format!("parsing {}", path.display()))
 }
 
-/// Replaces custom emoji markup `<:name:id>` / `<a:name:id>` with `:name:`.
-fn replace_custom_emoji(content: &str) -> String {
-    let mut out = String::with_capacity(content.len());
-    let mut rest = content;
-    while let Some(start) = rest.find('<') {
-        out.push_str(&rest[..start]);
-        let tail = &rest[start..];
-        match custom_emoji(tail) {
-            Some((name, len)) => {
-                out.push_str(&format!(":{name}:"));
-                rest = &tail[len..];
-            }
-            None => {
-                out.push('<');
-                rest = &tail[1..];
-            }
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
-/// Emoji name and markup length if `s` starts with custom emoji markup.
-fn custom_emoji(s: &str) -> Option<(&str, usize)> {
-    let end = s.find('>')?;
-    let inner = &s[1..end];
-    let inner = inner
-        .strip_prefix("a:")
-        .or_else(|| inner.strip_prefix(':'))?;
-    let (name, id) = inner.split_once(':')?;
-    let valid = !name.is_empty()
-        && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
-        && !id.is_empty()
-        && id.chars().all(|c| c.is_ascii_digit());
-    valid.then_some((name, end + 1))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn custom_emoji_become_shortcodes() {
-        assert_eq!(
-            replace_custom_emoji("nice <:grubnote:123> and <a:spin:456>!"),
-            "nice :grubnote: and :spin:!"
-        );
-    }
-
-    #[test]
-    fn channel_mentions_become_links() {
-        assert_eq!(
-            link_channel_mentions("see <#42> and <#x>", "7"),
-            "see https://discord.com/channels/7/42 and <#x>"
-        );
-    }
-
-    #[test]
-    fn other_angle_brackets_are_kept() {
-        assert_eq!(
-            replace_custom_emoji("a < b, <@123>, <:bad name:1>"),
-            "a < b, <@123>, <:bad name:1>"
-        );
-    }
+fn write(path: &Path, contents: String) -> Result<()> {
+    std::fs::write(path, contents).with_context(|| format!("writing {}", path.display()))
 }

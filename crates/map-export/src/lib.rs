@@ -21,7 +21,7 @@ use rabex::objects::{ClassId, ClassIdType, TypedPPtr};
 use rabex::tpk::TpkTypeTreeBlob;
 use rabex::typetree::typetree_cache::sync::TypeTreeCache;
 use rabex_env::Environment;
-use rabex_env::handle::SerializedFileHandle;
+use rabex_env::handle::{ObjectRefHandle, SerializedFileHandle};
 use rabex_env::resolver::GameFiles;
 use rabex_env::unity::types::{GameObject, Transform};
 use rabex_texture::Texture2D;
@@ -68,6 +68,13 @@ struct Color {
     g: f32,
     b: f32,
     a: f32,
+}
+
+impl From<[f64; 4]> for Color {
+    fn from([r, g, b, a]: [f64; 4]) -> Color {
+        let [r, g, b, a] = [r, g, b, a].map(|v| v as f32);
+        Color { r, g, b, a }
+    }
 }
 
 /// The sprite fields only the map needs; rendering uses [`rabex_texture::sprite::Sprite`].
@@ -217,13 +224,7 @@ impl<'a> MapBuilder<'a> {
         };
         // Tinting and the file name use the stored (rounded) color.
         let c = renderer.m_Color;
-        let color = [c.r, c.g, c.b, c.a].map(|v| round(v as f64, 4));
-        let c = Color {
-            r: color[0] as f32,
-            g: color[1] as f32,
-            b: color[2] as f32,
-            a: color[3] as f32,
-        };
+        let color = [c.r, c.g, c.b, c.a].map(|v| round(f64::from(v), 4));
 
         let sprite_ptr = full_sprite
             .into_iter()
@@ -233,6 +234,7 @@ impl<'a> MapBuilder<'a> {
             self.push_point(place, color);
             return Ok(());
         };
+
         let Place {
             path,
             name,
@@ -246,46 +248,29 @@ impl<'a> MapBuilder<'a> {
             .with_context(|| format!("sprite of {path}"))?;
         let sprite = sprite_handle.read()?;
         let physics_shape = sprite_handle.cast::<SpriteShape>().read()?.m_PhysicsShape;
+        let file = self
+            .add_sprite_image(&sprite_handle, &sprite, Color::from(color))
+            .with_context(|| format!("sprite of {path}"))?;
 
-        let ppu = sprite.m_PixelsToUnits as f64;
-        let w = sprite.m_Rect.width as f64 / ppu * sx.abs();
-        let h = sprite.m_Rect.height as f64 / ppu * sy.abs();
-        // The SpriteRenderer puts the sprite's pivot at the transform position; physics-shape points are
-        // pivot-relative in world units.
-        let (pivot_x, pivot_y) = (sprite.m_Pivot.0 as f64, sprite.m_Pivot.1 as f64);
+        let ppu = f64::from(sprite.m_PixelsToUnits);
+        let w = f64::from(sprite.m_Rect.width) / ppu * sx.abs();
+        let h = f64::from(sprite.m_Rect.height) / ppu * sy.abs();
+        // The SpriteRenderer puts the sprite's pivot at the transform position; physics-shape points
+        // are pivot-relative in world units.
+        let (pivot_x, pivot_y) = (f64::from(sprite.m_Pivot.0), f64::from(sprite.m_Pivot.1));
         let shape: Vec<Vec<[f64; 2]>> = physics_shape
             .iter()
             .map(|poly| {
                 poly.iter()
-                    .map(|&(px, py)| [round(wx + sx * px as f64, 3), round(wy + sy * py as f64, 3)])
+                    .map(|&(px, py)| {
+                        [
+                            round(wx + sx * f64::from(px), 3),
+                            round(wy + sy * f64::from(py), 3),
+                        ]
+                    })
                     .collect()
             })
             .collect();
-
-        let file = sprite_file(&sprite.m_Name, c);
-        match self.sprite_owners.insert(file.clone(), sprite_ptr.m_PathID) {
-            Some(owner) if owner != sprite_ptr.m_PathID => {
-                bail!(
-                    "sprites {owner} and {} both map to {file}",
-                    sprite_ptr.m_PathID
-                )
-            }
-            _ => {}
-        }
-        if !self.sprites.contains_key(&file) {
-            let atlas: Option<SpriteAtlas> = match sprite.is_atlas_packed() {
-                true => Some(sprite_handle.file.deref_read(sprite.m_SpriteAtlas)?),
-                false => None,
-            };
-            let rd = sprite
-                .render_data(atlas.as_ref())
-                .with_context(|| format!("sprite of {path}"))?;
-            let texture = self.textures.get(&sprite_handle.file, rd.texture)?;
-            let mut image =
-                render_sprite(&sprite, rd, texture).with_context(|| format!("sprite of {path}"))?;
-            tint(&mut image, c);
-            self.sprites.insert(file.clone(), image);
-        }
 
         self.entries.push(Entry {
             name,
@@ -300,6 +285,38 @@ impl<'a> MapBuilder<'a> {
             shape: (!shape.is_empty()).then_some(shape),
         });
         Ok(())
+    }
+
+    /// Renders the sprite tinted with `color`, unless it already was, and returns its file name.
+    fn add_sprite_image(
+        &mut self,
+        handle: &ObjectRefHandle<'_, Sprite>,
+        sprite: &Sprite,
+        color: Color,
+    ) -> Result<String> {
+        let file = sprite_file(&sprite.m_Name, color);
+        let path_id = handle.path_id();
+        match self.sprite_owners.insert(file.clone(), path_id) {
+            Some(owner) if owner != path_id => {
+                bail!("sprites {owner} and {path_id} both map to {file}")
+            }
+            _ => {}
+        }
+        if self.sprites.contains_key(&file) {
+            return Ok(file);
+        }
+
+        let atlas: Option<SpriteAtlas> = if sprite.is_atlas_packed() {
+            Some(handle.file.deref_read(sprite.m_SpriteAtlas)?)
+        } else {
+            None
+        };
+        let render_data = sprite.render_data(atlas.as_ref())?;
+        let texture = self.textures.get(&handle.file, render_data.texture)?;
+        let mut image = render_sprite(sprite, render_data, texture)?;
+        tint(&mut image, color);
+        self.sprites.insert(file.clone(), image);
+        Ok(file)
     }
 
     /// Writes the entries, the scenes and the sprites into the game's data and public dirs.
@@ -337,10 +354,10 @@ fn world_transform(
     }
     let (mut wx, mut wy, mut sx, mut sy) = (0.0, 0.0, 1.0, 1.0);
     for transform in chain.iter().rev() {
-        wx += sx * transform.m_LocalPosition.0 as f64;
-        wy += sy * transform.m_LocalPosition.1 as f64;
-        sx *= transform.m_LocalScale.0 as f64;
-        sy *= transform.m_LocalScale.1 as f64;
+        wx += sx * f64::from(transform.m_LocalPosition.0);
+        wy += sy * f64::from(transform.m_LocalPosition.1);
+        sx *= f64::from(transform.m_LocalScale.0);
+        sy *= f64::from(transform.m_LocalScale.1);
     }
     Ok(((wx, wy), (sx, sy)))
 }
