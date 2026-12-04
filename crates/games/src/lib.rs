@@ -1,13 +1,18 @@
 //! The games the site covers, as configured in `games.json`.
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 use serde::Deserialize;
 
-const CONFIG_PATH: &str = "games.json";
-const DATA_DIR: &str = "data";
+/// The repository root, which holds `games.json` and `data/`.
+fn root() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .expect("games crate lives in <root>/crates/games")
+}
 
 #[derive(Deserialize)]
 struct Config {
@@ -41,24 +46,25 @@ pub struct TagRules {
 
 impl Game {
     pub fn load(slug: &str) -> Result<Game> {
+        let path = root().join("games.json");
         let config: Config = serde_json::from_str(
-            &std::fs::read_to_string(CONFIG_PATH)
-                .with_context(|| format!("reading {CONFIG_PATH}"))?,
+            &std::fs::read_to_string(&path)
+                .with_context(|| format!("reading {}", path.display()))?,
         )
-        .with_context(|| format!("parsing {CONFIG_PATH}"))?;
+        .with_context(|| format!("parsing {}", path.display()))?;
         config
             .games
             .into_iter()
             .find(|game| game.slug == slug)
-            .with_context(|| format!("no game {slug:?} in {CONFIG_PATH}"))
+            .with_context(|| format!("no game {slug:?} in {}", path.display()))
     }
 
     pub fn data_dir(&self) -> PathBuf {
-        PathBuf::from(DATA_DIR).join(&self.slug)
+        root().join("data").join(&self.slug)
     }
 
     /// Files served by the site as-is.
     pub fn public_dir(&self) -> PathBuf {
-        PathBuf::from(DATA_DIR).join("public").join(&self.slug)
+        root().join("data/public").join(&self.slug)
     }
 }

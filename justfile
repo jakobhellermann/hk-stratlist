@@ -14,7 +14,7 @@ setup-workspace:
 
 # strats.json, map.json and media previews
 data game:
-    cargo run --release -- {{ game }}
+    cargo run --release -p stratlist -- {{ game }}
     jj -R data workspace update-stale
 
 _channel game:
