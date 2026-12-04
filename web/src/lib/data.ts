@@ -71,6 +71,7 @@ const maps = bySlug(
 );
 
 export const games = config.games.map(({ slug, label }) => ({ slug, label }));
+export const defaultGame = config.default;
 
 export const gameUrl = (game: string, path: string) =>
   `${import.meta.env.BASE_URL.replace(/\/$/, "")}/${game}/${path}`;
