@@ -27,10 +27,7 @@ function showPoster(video: HTMLVideoElement) {
 
 for (const video of document.querySelectorAll("video")) {
   video.volume = VOLUME;
-  // The observer only reports after a few frames, which on long pages comes noticeably late for visible videos.
-  const { top, bottom } = video.getBoundingClientRect();
-  if (bottom > -POSTER_MARGIN_PX && top < innerHeight + POSTER_MARGIN_PX) showPoster(video);
-  else posterLoader.observe(video);
+  posterLoader.observe(video);
 }
 
 for (const type of ["play", "pointerdown", "focusin"]) {

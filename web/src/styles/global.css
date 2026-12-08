@@ -77,6 +77,9 @@ header {
 .post {
   border-top: 1px solid var(--chip);
   padding: 1rem 0;
+  /* Skips layout of offscreen posts, whose native video controls make long pages slow to render. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 400px;
 }
 .meta {
   display: flex;
