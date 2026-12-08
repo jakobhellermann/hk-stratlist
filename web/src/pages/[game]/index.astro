@@ -157,12 +157,8 @@ const strats = (room: { name: string; count: number }) =>
     <script>
         import { initMap } from "../../scripts/map.ts";
 
-        function init() {
-            const map = document.querySelector<SVGSVGElement>("svg.map");
-            if (map && map.dataset.ready === undefined) initMap(map);
-        }
-        // after-swap runs before the new page is painted; the direct call covers the first load of this module.
-        document.addEventListener("astro:after-swap", init);
-        init();
+        const map = document.querySelector<SVGSVGElement>("svg.map");
+        if (!map) throw new Error("svg.map is missing");
+        initMap(map);
     </script>
 </Layout>

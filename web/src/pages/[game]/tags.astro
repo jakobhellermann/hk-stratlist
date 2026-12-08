@@ -43,43 +43,35 @@ const rows = [...tags]
 
         const SORT_KEY = "tags-sort-alpha";
 
-        function init() {
-            const list = document.getElementById("tag-list");
-            if (!list || list.dataset.ready !== undefined) return;
+        const list = byId("tag-list", HTMLUListElement);
+        const search = byId("tag-search", HTMLInputElement);
+        const alpha = byId("tag-sort-alpha", HTMLInputElement);
+        const items = [...list.querySelectorAll("li")];
+        const byCount = [...items];
+        const byName = items.toSorted((a, b) =>
+            data(a, "tag").localeCompare(data(b, "tag")),
+        );
+        alpha.checked = localStorage.getItem(SORT_KEY) === "true";
 
-            const search = byId("tag-search", HTMLInputElement);
-            const alpha = byId("tag-sort-alpha", HTMLInputElement);
-            const items = [...list.querySelectorAll("li")];
-            const byCount = [...items];
-            const byName = items.toSorted((a, b) =>
-                data(a, "tag").localeCompare(data(b, "tag")),
-            );
-            alpha.checked = localStorage.getItem(SORT_KEY) === "true";
-
-            const update = () => {
-                const q = search.value.trim().toLowerCase();
-                for (const li of items)
-                    li.hidden = q !== "" && !data(li, "search").includes(q);
-                list.replaceChildren(...(alpha.checked ? byName : byCount));
-            };
-            search.addEventListener("input", update);
-            alpha.addEventListener("change", () => {
-                localStorage.setItem(SORT_KEY, String(alpha.checked));
-                update();
-            });
+        const update = () => {
+            const q = search.value.trim().toLowerCase();
+            for (const li of items)
+                li.hidden = q !== "" && !data(li, "search").includes(q);
+            list.replaceChildren(...(alpha.checked ? byName : byCount));
+        };
+        search.addEventListener("input", update);
+        alpha.addEventListener("change", () => {
+            localStorage.setItem(SORT_KEY, String(alpha.checked));
             update();
-            list.dataset.ready = "";
-        }
-        document.addEventListener("astro:after-swap", init);
-        init();
+        });
+        update();
+        list.dataset.ready = "";
 
-        // Module scripts run once, so this stays registered across page swaps.
         document.addEventListener("keydown", (e) => {
-            const search = document.getElementById("tag-search");
             const typing =
                 e.target instanceof HTMLElement &&
                 e.target.closest("input, textarea, [contenteditable]");
-            if (!search || typing || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key.toLowerCase() !== "s") return;
             e.preventDefault();
             search.focus();

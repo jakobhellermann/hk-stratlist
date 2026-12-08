@@ -1,5 +1,4 @@
 ---
-import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import { gameData, gameParam, gameUrl, games } from "../lib/data.ts";
 
@@ -22,12 +21,11 @@ const { path: sectionPath } = SECTIONS[section];
 ---
 
 <!doctype html>
-<html lang="en" data-game={game} transition:animate="none">
+<html lang="en" data-game={game}>
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title ? `${title} · #strats` : "#strats"}</title>
-        <ClientRouter />
     </head>
     <body class:list={{ wide }}>
         <header>
