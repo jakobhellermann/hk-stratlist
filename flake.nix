@@ -7,7 +7,7 @@
     devShells = builtins.mapAttrs (system: pkgs: {
       default = pkgs.mkShell {
         packages = [
-          pkgs.discordchatexporter-cli
+          pkgs.curl
           pkgs.jq
         ];
       };

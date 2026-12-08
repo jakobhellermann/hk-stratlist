@@ -10,7 +10,7 @@ setup-workspace:
     jj bookmark track data@origin
     jj workspace root --name data >/dev/null 2>&1 || jj workspace add data -r data
 
-# fetch new messages and regenerate data
+# download the current export and regenerate data
 update game: && (data game)
     scripts/export.sh {{ game }}
 

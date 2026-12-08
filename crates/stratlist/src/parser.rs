@@ -17,7 +17,6 @@
 //! * A `,` ends a tag; the rest of its segment is prose (`#100%, notes`).
 //! * A parenthesized aside at the end of a tag is prose (`#1221 (not on lp)`).
 //! * Trailing `-` is a separator, not part of the tag (`#100%-#belltown_08`).
-//! * A channel/thread mention (`<#id>`) ends the tags; it and the rest of the line are prose.
 //! * Markdown markers and quotes around a tag are dropped (`#any% **#Trobbio**`,
 //!   `#"Bell beast #taunt"`).
 //!
@@ -45,11 +44,6 @@ pub fn parse_content(content: &str) -> Option<ParsedPost> {
     let (first_line, rest) = match trimmed.split_once('\n') {
         Some((first, rest)) => (first.trim_end(), rest.trim()),
         None => (trimmed, ""),
-    };
-
-    let (first_line, after_mention) = match first_line.find("<#") {
-        Some(i) => (&first_line[..i], first_line[i..].trim()),
-        None => (first_line, ""),
     };
 
     // Each segment with its byte offset in `first_line`.
@@ -99,9 +93,6 @@ pub fn parse_content(content: &str) -> Option<ParsedPost> {
         }
     }
 
-    if !after_mention.is_empty() {
-        inline_prose.push(after_mention);
-    }
     let inline_prose = inline_prose.join(" ");
     let prose = [inline_prose.as_str(), rest]
         .into_iter()
@@ -358,13 +349,6 @@ mod tests {
             tags("#one two three four five #short #tags"),
             vec!["one two three four five", "short", "tags"]
         );
-    }
-
-    #[test]
-    fn channel_mention_ends_tags() {
-        let parsed = parse_content("#cog_08 <#123> #not a tag\nmore").unwrap();
-        assert_eq!(parsed.tags, vec!["cog_08"]);
-        assert_eq!(parsed.prose.as_deref(), Some("<#123> #not a tag\nmore"));
     }
 
     #[test]

@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use anyhow::{Context, Result};
@@ -6,7 +6,7 @@ use games::{Game, TagRules};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
-use discord::{Export, Message, Reaction};
+use discord::{Index, Mentions, Message, Reaction};
 use map::Map;
 use parser::{ParsedPost, is_roomlike, parse_content};
 
@@ -20,7 +20,7 @@ mod parser;
 struct Strats<'a> {
     /// When the messages were last fetched from Discord.
     updated: &'a str,
-    /// Author user id -> nickname in their newest message, so renames apply to older posts too.
+    /// Author user id -> newest name they appear with, so renames apply to older posts too.
     authors: BTreeMap<&'a str, &'a str>,
     /// Canonical tag -> variants normalized into it.
     aliases: BTreeMap<String, Vec<String>>,
@@ -31,7 +31,7 @@ struct Strats<'a> {
 struct Post<'a> {
     id: &'a str,
     /// Permalink to the message in Discord.
-    link: String,
+    link: &'a str,
     /// Author's user id, see [`Strats::authors`].
     author: &'a str,
     date: &'a str,
@@ -50,13 +50,17 @@ fn main() -> Result<()> {
     let data_dir = game.data_dir();
     let public_dir = game.public_dir();
 
-    let export: Export = read_json(&data_dir.join("export/strats.json"))?;
+    let index: Index = read_json(&data_dir.join("export/index.json"))?;
+    let messages: Vec<Message> = read_json(&data_dir.join("export/strats.json"))?;
     let map = Map::load(&data_dir)?;
 
-    let tagged: Vec<(&Message, ParsedPost)> = export
-        .messages
+    let mentions = Mentions::read(&messages);
+    let tagged: Vec<(&Message, ParsedPost)> = messages
         .iter()
-        .filter_map(|msg| Some((msg, parse_content(&msg.plain_content())?)))
+        .filter_map(|msg| {
+            let content = msg.plain_content(&mentions);
+            Some((msg, parse_content(&content)?))
+        })
         .collect();
 
     let mut media = media::Cache::open(&data_dir.join("media.json"), &public_dir)?;
@@ -64,7 +68,7 @@ fn main() -> Result<()> {
 
     let mut posts: Vec<Post> = tagged
         .into_iter()
-        .map(|(msg, parsed)| post(&export, msg, parsed, &map, &game.tags, &media))
+        .map(|(msg, parsed)| post(msg, parsed, &map, &game.tags, &media))
         .collect();
 
     let space_variants =
@@ -77,11 +81,14 @@ fn main() -> Result<()> {
         post.tags = tags;
     }
 
-    print_report(export.messages.len(), &posts, &map.orphans);
+    print_report(messages.len(), &posts, &map.orphans, &mentions);
 
     let strats = Strats {
-        updated: &export.exported_at,
-        authors: newest_nicknames(&export.messages, &posts),
+        updated: &index.updated_at,
+        authors: posts
+            .iter()
+            .map(|p| (p.author, mentions.users[p.author].as_str()))
+            .collect(),
         aliases: aliases(&game.tags, space_variants),
         posts,
     };
@@ -100,7 +107,6 @@ fn main() -> Result<()> {
 }
 
 fn post<'a>(
-    export: &Export,
     msg: &'a Message,
     parsed: ParsedPost,
     map: &'a Map,
@@ -118,12 +124,12 @@ fn post<'a>(
 
     Post {
         id: &msg.id,
-        link: export.link(msg),
+        link: &msg.link,
         author: &msg.author.id,
         date: &msg.timestamp,
         rooms,
         tags,
-        prose: parsed.prose.map(|p| export.link_channel_mentions(&p)),
+        prose: parsed.prose,
         attachments: msg
             .attachments
             .iter()
@@ -131,18 +137,6 @@ fn post<'a>(
             .collect(),
         reactions: &msg.reactions,
     }
-}
-
-/// Messages are in chronological order, so later nicknames win.
-fn newest_nicknames<'a>(messages: &'a [Message], posts: &[Post<'a>]) -> BTreeMap<&'a str, &'a str> {
-    let nicknames: HashMap<&str, &str> = messages
-        .iter()
-        .map(|m| (m.author.id.as_str(), m.author.nickname.as_str()))
-        .collect();
-    posts
-        .iter()
-        .map(|p| (p.author, nicknames[p.author]))
-        .collect()
 }
 
 /// Canonical tag -> its synonyms from `rules` and its space variants.
@@ -157,7 +151,7 @@ fn aliases(
     aliases
 }
 
-fn print_report(total: usize, posts: &[Post], orphans: &[String]) {
+fn print_report(total: usize, posts: &[Post], orphans: &[String], mentions: &Mentions) {
     let mut tag_counts: BTreeMap<&str, usize> = BTreeMap::new();
     for tag in posts.iter().flat_map(|p| &p.tags) {
         *tag_counts.entry(tag).or_default() += 1;
@@ -177,6 +171,7 @@ fn print_report(total: usize, posts: &[Post], orphans: &[String]) {
         posts.iter().filter(|p| p.rooms.is_empty()).count()
     );
     println!("distinct tags:         {}", tag_counts.len());
+    println!("mentions not readable: {} messages", mentions.unaligned);
 
     println!("\nroom-like tags that are not a known room:");
     for (tag, count) in &unmatched {

@@ -4,7 +4,7 @@
 //! (and frame rate for videos) is recorded, letting the frontend lay out media before it loads.
 //! Results are cached by attachment id, so only new attachments hit the network.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 const PREVIEW_MAX: u32 = 1280;
 /// Downloads are latency- rather than CPU-bound, so this exceeds the core count.
 const PARALLEL_DOWNLOADS: usize = 24;
-/// Network read/write timeout for ffmpeg/ffprobe.
+/// Network timeout per read/write for ffmpeg/ffprobe, and per Discord request.
 const IO_TIMEOUT: Duration = Duration::from_secs(30);
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
@@ -49,12 +49,10 @@ pub struct Attachment<'a> {
     pub meta: Option<Meta>,
 }
 
-/// An attachment as exported by DiscordChatExporter.
-#[derive(Deserialize)]
 pub struct Source {
     pub id: String,
+    /// Unsigned.
     pub url: String,
-    #[serde(rename = "fileName")]
     pub name: String,
 }
 
@@ -118,6 +116,7 @@ impl Cache {
             return Ok(());
         }
         println!("generating {} previews...", todo.len());
+        let signed = sign(&todo.iter().map(|a| a.url.as_str()).collect::<Vec<_>>())?;
 
         let done = AtomicUsize::new(0);
         let pool = rayon::ThreadPoolBuilder::new()
@@ -128,8 +127,8 @@ impl Cache {
             todo.par_iter()
                 .map(|a| {
                     let out = self.public_dir.join(Self::preview_rel(&a.id));
-                    let result =
-                        generate(a, &out).with_context(|| format!("{} ({})", a.name, a.id));
+                    let result = generate(a, &signed[&a.url], &out)
+                        .with_context(|| format!("{} ({})", a.name, a.id));
                     let done = done.fetch_add(1, Ordering::Relaxed) + 1;
                     if done % 50 == 0 {
                         println!("  {done}/{}", todo.len());
@@ -187,14 +186,14 @@ impl Cache {
     }
 }
 
-fn generate(a: &Source, out: &Path) -> Result<Meta> {
+fn generate(a: &Source, signed_url: &str, out: &Path) -> Result<Meta> {
     let scale = format!(
         "scale='if(gt(iw,ih),min({PREVIEW_MAX},iw),-2)':'if(gt(iw,ih),-2,min({PREVIEW_MAX},ih))'"
     );
     run(Command::new("ffmpeg")
         .args(["-v", "error", "-nostdin", "-y"])
         .args(["-rw_timeout", &rw_timeout()])
-        .args(["-i", &a.url, "-frames:v", "1", "-vf", &scale])
+        .args(["-i", signed_url, "-frames:v", "1", "-vf", &scale])
         .args(["-c:v", "libwebp", "-quality", "80"])
         .arg(out))?;
 
@@ -206,11 +205,86 @@ fn generate(a: &Source, out: &Path) -> Result<Meta> {
     );
     let fps = match a.kind() {
         Kind::Video => Some(parse_rate(
-            &probe(&a.url)?.avg_frame_rate.context("no frame rate")?,
+            &probe(signed_url)?.avg_frame_rate.context("no frame rate")?,
         )?),
         _ => None,
     };
     Ok(Meta { width, height, fps })
+}
+
+/// Unsigned attachment link -> signed one, which Discord's CDN serves for ~24h.
+fn sign(urls: &[&str]) -> Result<HashMap<String, String>> {
+    // refresh-urls takes at most 50 links per request
+    const BATCH: usize = 50;
+
+    let token = std::env::var("DISCORD_BOT_TOKEN")
+        .context("DISCORD_BOT_TOKEN is needed to sign attachment links")?;
+    let mut signed = HashMap::new();
+    for batch in urls.chunks(BATCH) {
+        for r in refresh_urls(&token, batch)?.refreshed_urls {
+            signed.insert(r.original, r.refreshed);
+        }
+    }
+
+    if let Some(url) = urls.iter().find(|url| !signed.contains_key(**url)) {
+        bail!("refresh-urls did not sign {url}");
+    }
+    Ok(signed)
+}
+
+#[derive(Deserialize)]
+struct Refreshed {
+    refreshed_urls: Vec<RefreshedUrl>,
+}
+
+#[derive(Deserialize)]
+struct RefreshedUrl {
+    original: String,
+    refreshed: String,
+}
+
+/// Discord's refresh-urls, waiting out rate limits.
+fn refresh_urls(token: &str, urls: &[&str]) -> Result<Refreshed> {
+    #[derive(Deserialize)]
+    struct RateLimit {
+        retry_after: f64,
+    }
+    const MAX_ATTEMPTS: u32 = 10;
+
+    let mut attempt = 1;
+    loop {
+        let mut response = ureq::post("https://discord.com/api/v10/attachments/refresh-urls")
+            .config()
+            .http_status_as_error(false)
+            .timeout_global(Some(IO_TIMEOUT))
+            .build()
+            .header("Authorization", format!("Bot {token}"))
+            .header("User-Agent", "DiscordBot (hk-stratlist, 0.1)")
+            .send_json(serde_json::json!({ "attachment_urls": urls }))
+            .context("requesting refresh-urls")?;
+        let status = response.status();
+
+        if status.is_success() {
+            return response
+                .body_mut()
+                .read_json()
+                .context("parsing refresh-urls response");
+        }
+        if status == 429 && attempt < MAX_ATTEMPTS {
+            let limit: RateLimit = response
+                .body_mut()
+                .read_json()
+                .context("parsing rate limit")?;
+            std::thread::sleep(Duration::from_secs_f64(limit.retry_after));
+            attempt += 1;
+            continue;
+        }
+        let body = response
+            .body_mut()
+            .read_to_string()
+            .context("reading refresh-urls error")?;
+        bail!("refresh-urls failed ({status}): {body}");
+    }
 }
 
 #[derive(Deserialize)]

@@ -38,7 +38,7 @@ export type Media = Exclude<Attachment, { kind: "file" }>;
 
 export interface Reaction {
   /** `id` is unset for unicode emoji. */
-  emoji: { id?: string; name: string; isAnimated?: boolean };
+  emoji: { id?: string; name: string };
   count: number;
 }
 

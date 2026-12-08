@@ -14,8 +14,7 @@ const { authors, roomHref, tagHref } = gameData(gameParam(Astro.params));
 
 const otherRooms = post.rooms.filter((r) => r !== currentRoom);
 const media = post.attachments.filter((a): a is Media => a.kind !== "file");
-const emojiUrl = (id: string, animated = false) =>
-    `https://cdn.discordapp.com/emojis/${id}.${animated ? "gif" : "png"}`;
+const emojiUrl = (id: string) => `https://cdn.discordapp.com/emojis/${id}.webp?animated=true`;
 ---
 
 <article class="post">
@@ -53,7 +52,7 @@ const emojiUrl = (id: string, animated = false) =>
                 <li title={emoji.id ? `:${emoji.name}:` : emoji.name}>
                     {emoji.id ? (
                         <img
-                            src={emojiUrl(emoji.id, emoji.isAnimated)}
+                            src={emojiUrl(emoji.id)}
                             alt={`:${emoji.name}:`}
                             loading="lazy"
                             decoding="async"
