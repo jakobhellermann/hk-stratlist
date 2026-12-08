@@ -4,6 +4,8 @@
   --muted: #6b6b76;
   --chip: #eee9ea;
   color-scheme: light dark;
+  /* Keeps the centered header in place between pages with and without a scrollbar. */
+  scrollbar-gutter: stable;
 }
 @media (prefers-color-scheme: dark) {
   :root {
