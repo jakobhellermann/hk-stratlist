@@ -15,6 +15,7 @@
 //!   (including any later `#`) is prose. Long segments followed by short ones
 //!   stay whole tags (`#mount fay first room no claw #low%`).
 //! * A `,` ends a tag; the rest of its segment is prose (`#100%, notes`).
+//! * Links end the tags, the rest gets parsed as prose (`#1.4.3.2 https://…`).
 //! * A parenthesized aside at the end of a tag is prose (`#1221 (not on lp)`).
 //! * Trailing `-` is a separator, not part of the tag (`#100%-#belltown_08`).
 //! * Markdown markers and quotes around a tag are dropped (`#any% **#Trobbio**`,
@@ -66,14 +67,23 @@ pub fn parse_content(content: &str) -> Option<ParsedPost> {
 
     for (start, seg) in segments {
         let seg_trimmed = seg.trim();
+        let seg_start = start + (seg.len() - seg.trim_start().len());
 
         if ends_in_prose && is_long(seg_trimmed) {
             let (tag, _) = seg_trimmed
                 .split_once(char::is_whitespace)
                 .expect("more than MAX_TAG_WORDS words");
             tags.push(trim_separators(tag).to_lowercase());
-            let prose_start = start + (seg.len() - seg.trim_start().len()) + tag.len();
-            inline_prose.push(first_line[prose_start..].trim());
+            inline_prose.push(first_line[seg_start + tag.len()..].trim());
+            break;
+        }
+
+        if let Some(link) = link_start(seg_trimmed) {
+            let tag = trim_separators(seg_trimmed[..link].trim());
+            if !tag.is_empty() {
+                tags.push(tag.to_lowercase());
+            }
+            inline_prose.push(first_line[seg_start + link..].trim());
             break;
         }
 
@@ -104,6 +114,18 @@ pub fn parse_content(content: &str) -> Option<ParsedPost> {
         tags,
         prose: (!prose.is_empty()).then_some(prose),
     })
+}
+
+/// Byte offset of the first word that is an http(s) link.
+fn link_start(segment: &str) -> Option<usize> {
+    let mut offset = 0;
+    for word in segment.split(' ') {
+        if word.starts_with("https://") || word.starts_with("http://") {
+            return Some(offset);
+        }
+        offset += word.len() + 1;
+    }
+    None
 }
 
 /// Splits `tag (aside)` into the tag and `(aside)`.
@@ -255,6 +277,22 @@ mod tests {
         assert_eq!(
             parsed.prose.as_deref(),
             Some("made up note about the route")
+        );
+    }
+
+    #[test]
+    fn link_ends_tags() {
+        let parsed = parse_content(
+            "#deepnest #GPZ #dashmaster #1.5 #1.4.3.2 https://www.youtube.com/watch?v=cVzCoQPE8jU",
+        )
+        .unwrap();
+        assert_eq!(
+            parsed.tags,
+            vec!["deepnest", "gpz", "dashmaster", "1.5", "1.4.3.2"]
+        );
+        assert_eq!(
+            parsed.prose.as_deref(),
+            Some("https://www.youtube.com/watch?v=cVzCoQPE8jU")
         );
     }
 
