@@ -55,6 +55,8 @@
           "2 spool fragments": ["2sf"],
           "4 mask shards": ["4ms"],
           "all bosses": ["allbosses"],
+          "architect's melody": ["architects melody", "architect melody", "architectsmelody"],
+          "architect's puzzle": ["architecht puzzle"],
           "any%": ["any"],
           "awoo%": ["awoo"],
           "bell route": ["bells route", "bells", "bell", "bell route any%"],
