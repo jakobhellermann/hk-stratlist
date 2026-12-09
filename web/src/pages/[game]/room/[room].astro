@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from "astro";
 import Layout from "../../../layouts/Layout.astro";
 import Post from "../../../components/Post.astro";
+import TagFilter from "../../../components/TagFilter.astro";
 import { gameData, games, roomTitle } from "../../../lib/data.ts";
 
 export const getStaticPaths = (() =>
@@ -17,7 +18,18 @@ const { posts } = Astro.props;
 ---
 
 <Layout title={roomTitle(room)} section="rooms">
-    <h1>{roomTitle(room)}</h1>
+    <div class="page-header">
+        <h1>
+            {roomTitle(room)}{" "}
+            <span class="count" id="post-count">
+                {posts.length}
+            </span>
+        </h1>
+        <TagFilter posts={posts} />
+    </div>
+    <p class="empty subtext" id="filter-empty" hidden>
+        No post has all of these tags.
+    </p>
     {posts.map((post) => (
         <Post post={post} currentRoom={room} />
     ))}

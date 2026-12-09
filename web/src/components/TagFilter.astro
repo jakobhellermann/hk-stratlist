@@ -1,0 +1,71 @@
+---
+import { gameData, gameParam, type Post } from "../lib/data.ts";
+
+interface Props {
+    /** The posts the page renders, in the order it renders them. */
+    posts: Post[];
+    /** Tag the page already stands for, so it cannot narrow anything. */
+    exclude?: string;
+}
+
+const { posts, exclude } = Astro.props;
+const { tags, tagAliases } = gameData(gameParam(Astro.params));
+
+// The tags of these posts, with the number of posts carrying them.
+// The client recounts them as filters are added and hides those left at zero.
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+    for (const tag of post.tags) {
+        if (tag !== exclude) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    }
+}
+const candidates = [...tagCounts]
+    .map(([tag, count]) => {
+        const entry = tags.get(tag);
+        if (!entry) throw new Error(`unknown tag ${tag}`);
+        return {
+            tag,
+            slug: entry.slug,
+            count,
+            search: [tag, ...(tagAliases.get(tag) ?? [])].join("\n"),
+        };
+    })
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+---
+
+{candidates.length > 0 && (
+    <div class="filter" id="filter">
+        <ul class="chips" id="filter-chips" />
+        <div class="combo" id="filter-combo">
+            <input
+                type="search"
+                id="filter-input"
+                placeholder="+ tag"
+                title="Narrow down by another tag (f)"
+                autocomplete="off"
+                role="combobox"
+                aria-expanded="false"
+                aria-controls="filter-suggestions"
+            />
+            <ul class="suggestions" id="filter-suggestions" role="listbox" hidden>
+                {candidates.map(({ tag, slug, count, search }) => (
+                    <li
+                        data-tag={tag}
+                        data-slug={slug}
+                        data-search={search}
+                        role="option"
+                    >
+                        <button type="button">
+                            <span>{tag}</span> <span class="count">{count}</span>
+                        </button>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </div>
+)}
+<script>
+    import { initTagFilter } from "../scripts/filter.ts";
+
+    initTagFilter();
+</script>

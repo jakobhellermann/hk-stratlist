@@ -3,6 +3,7 @@
   --fg: #e6e6ea;
   --muted: #9a9aa6;
   --chip: #2a2a30;
+  --raised: #1c1c21;
   color-scheme: dark;
   /* Keeps the centered header in place between pages with and without a scrollbar. */
   scrollbar-gutter: stable;
@@ -317,4 +318,133 @@ body.wide main {
 /* Hidden until the saved sort order is applied. */
 .tag-list:not([data-ready]) {
   visibility: hidden;
+}
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 1.34rem 0;
+}
+.page-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+/* As large as the tag itself, only dimmer. */
+.page-header .count {
+  font-size: 1em;
+}
+/* Hidden until the filter is wired up; it does nothing without scripting. */
+.filter:not([data-ready]) {
+  display: none;
+}
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.filter .chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+}
+.filter .chips button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  line-height: 1.5;
+  background: var(--chip);
+  color: var(--fg);
+  /* Transparent, to match the height of the bordered input. */
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0 0.6rem;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.filter .chips button:hover {
+  color: var(--accent-hover);
+}
+.filter .chips span {
+  color: var(--muted);
+}
+.filter .combo {
+  position: relative;
+}
+.filter input[type="search"] {
+  /* Grows with what is typed; the fallback leaves room for the placeholder. */
+  field-sizing: content;
+  width: auto;
+  min-width: 3rem;
+  max-width: 12rem;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  padding: 0 0.6rem;
+  background: none;
+  color: var(--muted);
+  border: 1px dashed var(--chip);
+  border-radius: 999px;
+}
+@supports not (field-sizing: content) {
+  .filter input[type="search"] {
+    width: 4.5rem;
+  }
+  .filter input[type="search"]:focus {
+    width: 10rem;
+  }
+}
+.filter input[type="search"]:focus {
+  color: var(--fg);
+  border-style: solid;
+  outline: none;
+}
+.suggestions {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: calc(100% + 0.25rem);
+  min-width: 12rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem;
+  background: var(--raised);
+  border: 1px solid var(--chip);
+  border-radius: 6px;
+}
+.suggestions button {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.2rem 0.5rem;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+.suggestions li[aria-selected] button,
+.suggestions button:hover {
+  background: var(--chip);
+}
+.empty {
+  margin: 1rem 0;
+}
+/* Tags of a post that are part of the current filter. Drawn inside the chip,
+   because the paint containment of `.post` clips anything beyond its edge. */
+.tags li.active {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
 }
