@@ -20,9 +20,13 @@ const SCENE_BUNDLE_DIR: &str = "scenes_scenes_scenes";
 #[allow(non_snake_case)]
 struct GameMapScene {
     m_GameObject: TypedPPtr<GameObject>,
-    /// The detailed drawing shown once a room is explored; the SpriteRenderer holds the rough outline.
+    initialState: i32,
+    /// The detailed drawing shown once a (initially rough) room is explored
     fullSprite: TypedPPtr<Sprite>,
 }
+
+/// `GameMapScene.States.Rough`, other rooms keep their SpriteRenderer's sprite and ignore `fullSprite`.
+const STATE_ROUGH: i32 = 1;
 
 fn main() -> Result<()> {
     let (game, env) = map_export::open("ss")?;
@@ -34,7 +38,8 @@ fn main() -> Result<()> {
         .map(|handle| handle.read())
         .collect::<Result<_>>()?;
     for room in rooms {
-        map.add_room(room.m_GameObject.m_PathID, Some(room.fullSprite))?;
+        let full_sprite = (room.initialState == STATE_ROUGH).then_some(room.fullSprite);
+        map.add_room(room.m_GameObject.m_PathID, full_sprite)?;
     }
     map.write(&game, &scenes)
 }
