@@ -213,8 +213,13 @@
     "any%": [
       "any"
     ],
-    "architects melody": [
+    "architect's melody": [
+      "architects melody",
+      "architect melody",
       "architectsmelody"
+    ],
+    "architect's puzzle": [
+      "architecht puzzle"
     ],
     "awoo%": [
       "awoo"
@@ -1123,7 +1128,7 @@
         "Cog_09"
       ],
       "tags": [
-        "architects melody",
+        "architect's melody",
         "upper cogworks"
       ],
       "prose": "for some reason everyone i've seen just improvises the room.\nthis saves like 10s to runs i've seen on youtube\n\n(maybe something could be done with grapple activating the levers)",
@@ -1477,7 +1482,7 @@
         "Cog_04"
       ],
       "tags": [
-        "architects melody"
+        "architect's melody"
       ],
       "prose": "Fastest strat ive found for going from right side to top in architectsmelody split",
       "attachments": [
@@ -2840,7 +2845,7 @@
         "Cog_09"
       ],
       "tags": [
-        "architects melody",
+        "architect's melody",
         "upper cogworks"
       ],
       "prose": "alt strat, counter clockwise.",
@@ -3109,7 +3114,7 @@
         "Cog_09"
       ],
       "tags": [
-        "architects melody",
+        "architect's melody",
         "upper cogworks"
       ],
       "prose": null,
@@ -8195,7 +8200,7 @@
       ],
       "tags": [
         "architect's puzzle",
-        "architects melody",
+        "architect's melody",
         "upper cogworks"
       ],
       "prose": "fastest strats(ofc not cursed at all:elderC: ) that I could find  for both clockwise and counter clockwise cycles, i saved approx 4 secs on wr found counter clockwise a touch easier lol\nhttps://youtu.be/jI5R1URH0Cc?si=H-JvPsbUL97OtTou",
@@ -11047,7 +11052,7 @@
         "Cog_09"
       ],
       "tags": [
-        "architecht puzzle",
+        "architect's puzzle",
         "cogwork core",
         "cog"
       ],
@@ -14745,7 +14750,7 @@
         "Cog_06"
       ],
       "tags": [
-        "architect melody"
+        "architect's melody"
       ],
       "prose": "Rediscovering old strat: https://discord.com/channels/772964112908156938/1365521515356885032/1419834792509309031\nmainly posting because I don't know if it matters whether you do the clawline in the middle of the room or end the room like most people are doing now\nalso I do the first clawline high because if the enemy is on the right most side it makes it easier to pogo through it without landing",
       "attachments": [
@@ -14770,7 +14775,7 @@
         "Cog_04"
       ],
       "tags": [
-        "architect melody"
+        "architect's melody"
       ],
       "prose": "slight update to this, i think removing the 2nd clawline is faster\ni also like to do the walldashes more from 2nd clip bc they feel more consistent to me, looks like they should lose like .1s?",
       "attachments": [
@@ -16748,7 +16753,7 @@
         "Cog_04"
       ],
       "tags": [
-        "architects melody"
+        "architect's melody"
       ],
       "prose": "should be fastest strat for this room",
       "attachments": [
@@ -17260,7 +17265,7 @@
       "date": "2025-11-30T19:49:27.987000Z",
       "rooms": [],
       "tags": [
-        "architects melody",
+        "architect's melody",
         "cog_08 sprint jump cancel"
       ],
       "prose": null,
