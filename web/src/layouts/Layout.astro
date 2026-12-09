@@ -25,7 +25,7 @@ const { path: sectionPath } = SECTIONS[section];
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{title ? `${title} · #strats` : "#strats"}</title>
+        <title>{title ?? "#strats"}</title>
     </head>
     <body class:list={{ wide }}>
         <header>

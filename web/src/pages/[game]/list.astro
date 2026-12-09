@@ -21,7 +21,7 @@ const byArea = [...Map.groupBy(rooms, areaOf)].sort(([a], [b]) =>
 const count = (room: string) => byRoom.get(room)?.length ?? 0;
 ---
 
-<Layout title="By room" section="rooms">
+<Layout section="rooms">
     {byArea.map(([area, rooms]) => (
         <section class="area">
             <h2>{area}</h2>
