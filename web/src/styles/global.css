@@ -69,8 +69,9 @@ header {
   color: var(--muted);
   font-size: 0.875rem;
 }
-.meta a {
-  color: inherit;
+.meta:hover {
+  color: var(--muted);
+  text-decoration: underline;
 }
 .author {
   font-weight: 600;

@@ -18,12 +18,10 @@ const emojiUrl = (id: string) => `https://cdn.discordapp.com/emojis/${id}.webp?a
 ---
 
 <article class="post">
-    <div class="meta">
+    <a class="meta" href={post.link} target="_blank" title="Open in Discord">
         <span class="author">{authors.get(post.author)}</span>
-        <a href={post.link} target="_blank" title="Open in Discord">
-            <time datetime={post.date}>{post.date.slice(0, 10)}</time>
-        </a>
-    </div>
+        <time datetime={post.date}>{post.date.slice(0, 10)}</time>
+    </a>
     {(otherRooms.length > 0 || post.tags.length > 0) && (
         <ul class="tags">
             {otherRooms.map((r) => (
