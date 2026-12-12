@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::BufWriter;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use games::Game;
 use image::codecs::webp::WebPEncoder;
 use image::{ImageEncoder, RgbaImage};
@@ -294,14 +294,14 @@ impl<'a> MapBuilder<'a> {
         sprite: &Sprite,
         color: Color,
     ) -> Result<String> {
-        let file = sprite_file(&sprite.m_Name, color);
         let path_id = handle.path_id();
-        match self.sprite_owners.insert(file.clone(), path_id) {
-            Some(owner) if owner != path_id => {
-                bail!("sprites {owner} and {path_id} both map to {file}")
-            }
-            _ => {}
+        let mut file = sprite_file(&sprite.m_Name, color);
+        let owner = *self.sprite_owners.entry(file.clone()).or_insert(path_id);
+        // Sprite names aren't unique, e.g. two different Bay_01 sprites in Pharloom_Bay.
+        if owner != path_id {
+            file = sprite_file(&format!("{}-{path_id:016x}", sprite.m_Name), color);
         }
+
         if self.sprites.contains_key(&file) {
             return Ok(file);
         }
