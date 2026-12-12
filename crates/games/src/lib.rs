@@ -27,6 +27,9 @@ pub struct Game {
     pub steam_dir: String,
     #[serde(default)]
     pub tags: TagRules,
+    /// Room parent path below the map root (`Undersea/Bay_Mansion`) -> `[dx, dy]`.
+    #[serde(default)]
+    pub map_offsets: BTreeMap<String, [f64; 2]>,
 }
 
 /// How the community's spellings of tags map to canonical ones.

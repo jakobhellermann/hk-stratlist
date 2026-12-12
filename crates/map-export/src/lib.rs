@@ -11,7 +11,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use games::Game;
 use image::codecs::webp::WebPEncoder;
 use image::{ImageEncoder, RgbaImage};
@@ -123,6 +123,8 @@ pub struct MapBuilder<'a> {
     /// Tinted sprite images, by file name.
     sprites: BTreeMap<String, RgbaImage>,
     sprite_owners: HashMap<String, PathId>,
+    offsets: BTreeMap<String, [f64; 2]>,
+    used_offsets: BTreeSet<String>,
 }
 
 struct Place {
@@ -134,7 +136,10 @@ struct Place {
 }
 
 impl<'a> MapBuilder<'a> {
-    pub fn new(file: SerializedFileHandle<'a>) -> Result<Self> {
+    pub fn new(
+        file: SerializedFileHandle<'a>,
+        offsets: &BTreeMap<String, [f64; 2]>,
+    ) -> Result<Self> {
         let mut transforms = HashMap::new();
         let mut transform_of = HashMap::new();
         for handle in file.transforms() {
@@ -156,6 +161,8 @@ impl<'a> MapBuilder<'a> {
             entries: Vec::new(),
             sprites: BTreeMap::new(),
             sprite_owners: HashMap::new(),
+            offsets: offsets.clone(),
+            used_offsets: BTreeSet::new(),
         })
     }
 
@@ -164,7 +171,7 @@ impl<'a> MapBuilder<'a> {
     }
 
     /// Path, name, area and world position and scale of a map object at `<map>/<area>/…/<name>`.
-    fn place(&self, game_object: PathId) -> Result<Place> {
+    fn place(&mut self, game_object: PathId) -> Result<Place> {
         let path = self.file.object_at::<GameObject>(game_object)?.path()?;
         let parts: Vec<&str> = path.split('/').collect();
         let name = parts
@@ -176,7 +183,18 @@ impl<'a> MapBuilder<'a> {
             .transform_of
             .get(&game_object)
             .with_context(|| format!("{path} has no Transform"))?;
-        let (pos, scale) = world_transform(&self.transforms, transform)?;
+        let ((x, y), scale) = world_transform(&self.transforms, transform)?;
+
+        let parent = parts[1..parts.len() - 1].join("/");
+        let [dx, dy] = match self.offsets.get(&parent) {
+            Some(&offset) => {
+                self.used_offsets.insert(parent);
+                offset
+            }
+            None => [0.0, 0.0],
+        };
+        let pos = (x + dx, y + dy);
+
         Ok(Place {
             path,
             name,
@@ -320,6 +338,13 @@ impl<'a> MapBuilder<'a> {
 
     /// Writes the entries, the scenes and the sprites into the game's data and public dirs.
     pub fn write(self, game: &Game, scenes: &BTreeSet<String>) -> Result<()> {
+        let unused: Vec<&String> = self
+            .offsets
+            .keys()
+            .filter(|parent| !self.used_offsets.contains(*parent))
+            .collect();
+        ensure!(unused.is_empty(), "map offsets match no room: {unused:?}");
+
         let data_dir = game.data_dir();
         let game_dir = data_dir.join("game");
         std::fs::create_dir_all(&game_dir)?;

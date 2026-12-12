@@ -37,7 +37,7 @@ fn main() -> Result<()> {
         .collect();
     let lowercase_scenes: BTreeSet<String> = scenes.iter().map(|s| s.to_lowercase()).collect();
 
-    let mut map = MapBuilder::new(env.load_serialized(MAP_FILE)?)?;
+    let mut map = MapBuilder::new(env.load_serialized(MAP_FILE)?, &game.map_offsets)?;
     let full_sprites: HashMap<PathId, TypedPPtr<Sprite>> = map
         .file()
         .scripts::<RoughMapRoom>("RoughMapRoom")?

@@ -48,6 +48,18 @@
       "label": "Silksong",
       "channel": "1365521515356885032",
       "steamDir": "Hollow Knight Silksong",
+      "mapOffsets": {
+        "Undersea/Bay_Island_Twins": [5.54, 13.34],
+        "Undersea/Bay_Island_Tavern": [6.38, 10.84],
+        "Undersea/Bay_Island_Clam": [5.57, 6.67],
+        "Undersea/Bay_Island_Test": [2.86, 4.82],
+        "Bay_Fort/Bay_Fort": [4.36, -2.68],
+        "BlueIsland/Bay_Island": [5.44, -6.56],
+        "Undersea/Bay_Mansion": [5.41, -14.18],
+        "Kelp_Forest/Kelp_Forest": [3.31, -16.48],
+        "Galleon/Galleon": [4.33, -25.47],
+        "Undersea/Bay_Island_Pillars": [6.56, -29.44]
+      },
       "tags": {
         "synonyms": {
           "100%": ["100", "hundo", "100 percent"],

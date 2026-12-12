@@ -31,7 +31,10 @@ const STATE_ROUGH: i32 = 1;
 fn main() -> Result<()> {
     let (game, env) = map_export::open("ss")?;
     let scenes = loadable_scenes(&env)?;
-    let mut map = MapBuilder::new(env.load_addressables_bundle_content(MAP_BUNDLE)?)?;
+    let mut map = MapBuilder::new(
+        env.load_addressables_bundle_content(MAP_BUNDLE)?,
+        &game.map_offsets,
+    )?;
     let rooms: Vec<GameMapScene> = map
         .file()
         .scripts::<GameMapScene>("GameMapScene")?
