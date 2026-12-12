@@ -242,11 +242,12 @@ body.wide main {
   stroke: var(--fg);
   stroke-width: 2px;
 }
-.map .sprite {
+/* opacity on the group, so the faded edges of overlapping sprites don't add up to brighter bands */
+.map .sprites {
   opacity: 0.25;
   pointer-events: none;
 }
-.map .sprite.has-strats {
+.map .sprites.has-strats {
   opacity: 1;
 }
 .map .hit path {

@@ -92,21 +92,24 @@ const strats = (room: { name: string; count: number }) =>
 
 <Layout section="map" wide>
     <svg class="map" viewBox={viewBox} data-game={game}>
-        <g class="sprites">
-            {rooms.flatMap((room) =>
-                room.sprites.map((s) => (
-                    <image
-                        href={gameUrl(game, `map/${s.file}`)}
-                        x={s.x}
-                        y={-(s.y + s.h)}
-                        width={s.w}
-                        height={s.h}
-                        preserveAspectRatio="none"
-                        class:list={["sprite", { "has-strats": room.count }]}
-                    />
-                )),
-            )}
-        </g>
+        {[false, true].map((withStrats) => (
+            <g class:list={["sprites", { "has-strats": withStrats }]}>
+                {rooms
+                    .filter((room) => (room.count > 0) === withStrats)
+                    .flatMap((room) =>
+                        room.sprites.map((s) => (
+                            <image
+                                href={gameUrl(game, `map/${s.file}`)}
+                                x={s.x}
+                                y={-(s.y + s.h)}
+                                width={s.w}
+                                height={s.h}
+                                preserveAspectRatio="none"
+                            />
+                        )),
+                    )}
+            </g>
+        ))}
         {markers.map(({ room, cx, cy }) =>
             room.count ? (
                 <a href={roomHref(room.name)}>
