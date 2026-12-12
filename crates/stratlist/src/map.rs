@@ -3,7 +3,8 @@
 //! map-data has one entry per map sprite, and a room's map drawing can consist of several sprites
 //! (e.g. `Bonetown`, `Bonetown_top_left`, `Bonetown_top_right`). An entry belongs to the longest
 //! `_`-separated prefix of its name that is a loadable scene. Segments are further outline pieces
-//! of the room drawing: they are drawn and clickable, but only the room's own sprites define its box.
+//! of the room drawing: they are drawn and clickable, but only the room's own sprites define its box,
+//! unless those are all blank (`Bay_Fort_06`, drawn by its segment `Bay_Fort_06_Main`).
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
@@ -94,6 +95,8 @@ struct MapEntry {
     sprite: Option<String>,
     /// Physics outline of the sprite, i.e. the area enclosed by the drawn outline.
     shape: Option<Vec<Polygon>>,
+    /// `[x, y, w, h]` of the sprite's visible pixels; absent for blank sprites.
+    content: Option<[f64; 4]>,
 }
 
 /// A map sprite image (written by map-export), stretched over `[x, y, w, h]`.
@@ -107,6 +110,12 @@ pub struct Sprite {
 }
 
 impl MapEntry {
+    /// The full box of a blank sprite.
+    fn blank_box(&self) -> Option<[f64; 4]> {
+        (self.sprite.is_some() && self.content.is_none())
+            .then_some([self.x, self.y, self.w, self.h])
+    }
+
     fn sprite(&self) -> Option<Sprite> {
         // Unrounded: a sprite pixel is 0.01 units, so rounding shows as seams between adjacent sprites.
         Some(Sprite {
@@ -128,13 +137,17 @@ pub struct MapRoom {
     y: f64,
     w: f64,
     h: f64,
-    /// Bounding box `[x, y, w, h]` of the room's own map sprite(s).
+    /// `[x, y, w, h]` of the visible pixels of each of the room's own map sprites.
     boxes: Vec<[f64; 4]>,
     /// Outline of each of the room's own and segment sprites, used as click area. A sprite's outline
     /// can consist of several polygons (holes), so pieces are kept apart.
     hit: Vec<Vec<Polygon>>,
     /// Own and segment sprites, in map-data order.
     sprites: Vec<Sprite>,
+    #[serde(skip)]
+    segment_boxes: Vec<[f64; 4]>,
+    #[serde(skip)]
+    blank_boxes: Vec<[f64; 4]>,
 }
 
 impl MapRoom {
@@ -145,24 +158,63 @@ impl MapRoom {
             color: entry.color,
             x: entry.x,
             y: entry.y,
-            w: entry.w,
-            h: entry.h,
+            w: 0.0,
+            h: 0.0,
             boxes: Vec::new(),
             hit: Vec::new(),
             sprites: Vec::new(),
+            segment_boxes: Vec::new(),
+            blank_boxes: Vec::new(),
         }
     }
 
-    /// Grows the room's bounds to cover `entry`, which is one of its own sprites.
-    fn add_bounds(&mut self, entry: &MapEntry) {
-        let x1 = (self.x + self.w).max(entry.x + entry.w);
-        let y1 = (self.y + self.h).max(entry.y + entry.h);
-        self.x = self.x.min(entry.x);
-        self.y = self.y.min(entry.y);
-        self.w = x1 - self.x;
-        self.h = y1 - self.y;
-        self.boxes
-            .push([entry.x, entry.y, entry.w, entry.h].map(round));
+    fn add_own(&mut self, entry: MapEntry) {
+        self.boxes.extend(entry.content);
+        self.blank_boxes.extend(entry.blank_box());
+        self.add_drawing(entry);
+    }
+
+    fn add_segment(&mut self, entry: MapEntry) {
+        self.segment_boxes.extend(entry.content);
+        self.add_drawing(entry);
+    }
+
+    /// Picks the boxes (own, else segment, else blank) and sets the bounds to cover them.
+    fn finish(&mut self) {
+        if self.boxes.is_empty() {
+            self.boxes = std::mem::take(&mut self.segment_boxes);
+        }
+        if self.boxes.is_empty() {
+            self.boxes = std::mem::take(&mut self.blank_boxes);
+        }
+        if self.boxes.is_empty() {
+            return;
+        }
+
+        let x0 = self
+            .boxes
+            .iter()
+            .map(|b| b[0])
+            .fold(f64::INFINITY, f64::min);
+        let y0 = self
+            .boxes
+            .iter()
+            .map(|b| b[1])
+            .fold(f64::INFINITY, f64::min);
+        let x1 = self
+            .boxes
+            .iter()
+            .map(|b| b[0] + b[2])
+            .fold(f64::NEG_INFINITY, f64::max);
+        let y1 = self
+            .boxes
+            .iter()
+            .map(|b| b[1] + b[3])
+            .fold(f64::NEG_INFINITY, f64::max);
+        (self.x, self.y, self.w, self.h) = (x0, y0, x1 - x0, y1 - y0);
+        for b in &mut self.boxes {
+            *b = b.map(round);
+        }
     }
 
     /// Adds an entry's sprite and its outline (click area) to the room's drawing.
@@ -220,18 +272,20 @@ fn group(entries: Vec<MapEntry>, loadable: &HashSet<String>) -> (Vec<MapRoom>, V
             continue;
         }
 
-        let room = rooms
+        rooms
             .entry(scene.clone())
-            .or_insert_with(|| MapRoom::new(scene, &entry));
-        room.add_bounds(&entry);
-        room.add_drawing(entry);
+            .or_insert_with(|| MapRoom::new(scene, &entry))
+            .add_own(entry);
     }
 
     for (scene, entry) in segments {
         rooms
             .get_mut(&scene)
             .unwrap_or_else(|| panic!("segment of {scene}, which has no map sprite of its own"))
-            .add_drawing(entry);
+            .add_segment(entry);
+    }
+    for room in rooms.values_mut() {
+        room.finish();
     }
 
     (rooms.into_values().collect(), orphans)

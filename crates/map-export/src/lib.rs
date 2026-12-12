@@ -99,6 +99,9 @@ struct Entry {
     scale: Option<[f64; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     shape: Option<Vec<Vec<[f64; 2]>>>,
+    /// `[x, y, w, h]` of the sprite's visible pixels; absent for blank sprites like `Library_11_blank`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    content: Option<[f64; 4]>,
 }
 
 fn round(v: f64, decimals: i32) -> f64 {
@@ -224,6 +227,7 @@ impl<'a> MapBuilder<'a> {
             sprite: None,
             scale: None,
             shape: None,
+            content: None,
         });
     }
 
@@ -289,17 +293,32 @@ impl<'a> MapBuilder<'a> {
             })
             .collect();
 
+        let (x, y) = (wx - pivot_x * w, wy - pivot_y * h);
+        let image = &self.sprites[&file];
+        let content = visible_bounds(image).map(|[x0, y0, x1, y1]| {
+            let (px_w, px_h) = (w / f64::from(image.width()), h / f64::from(image.height()));
+            // Image rows go down, world y goes up.
+            [
+                x + f64::from(x0) * px_w,
+                y + h - f64::from(y1) * px_h,
+                f64::from(x1 - x0) * px_w,
+                f64::from(y1 - y0) * px_h,
+            ]
+            .map(|v| round(v, 3))
+        });
+
         self.entries.push(Entry {
             name,
             area,
-            x: round(wx - pivot_x * w, 3),
-            y: round(wy - pivot_y * h, 3),
+            x: round(x, 3),
+            y: round(y, 3),
             w: round(w, 3),
             h: round(h, 3),
             color,
             sprite: Some(file),
             scale: Some([round(sx, 4), round(sy, 4)]),
             shape: (!shape.is_empty()).then_some(shape),
+            content,
         });
         Ok(())
     }
@@ -420,6 +439,25 @@ fn tint(image: &mut RgbaImage, color: Color) {
             *channel = (*channel as u32 * factor / 255) as u8;
         }
     }
+}
+
+/// Alpha below this is a blank sprite's near-invisible fill (`Dock_02b` peaks at 11).
+const VISIBLE_ALPHA: u8 = 64;
+
+/// Pixel box `[x0, y0, x1, y1)` of the visible pixels, if there are any.
+fn visible_bounds(image: &RgbaImage) -> Option<[u32; 4]> {
+    let mut bounds: Option<[u32; 4]> = None;
+    for (x, y, pixel) in image.enumerate_pixels() {
+        if pixel[3] < VISIBLE_ALPHA {
+            continue;
+        }
+        let [x0, y0, x1, y1] = bounds.get_or_insert([x, y, x + 1, y + 1]);
+        *x0 = (*x0).min(x);
+        *y0 = (*y0).min(y);
+        *x1 = (*x1).max(x + 1);
+        *y1 = (*y1).max(y + 1);
+    }
+    bounds
 }
 
 fn write_sprites(dir: &Path, sprites: &BTreeMap<String, RgbaImage>) -> Result<()> {
