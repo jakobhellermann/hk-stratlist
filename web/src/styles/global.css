@@ -238,7 +238,7 @@ body.wide main {
 .map .room.has-strats {
   opacity: 1;
 }
-.map a:hover .room {
+.map :is(a, g):hover > .room {
   stroke: var(--fg);
   stroke-width: 2px;
 }

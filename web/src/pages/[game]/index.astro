@@ -69,16 +69,20 @@ const markers = [
     })
     .sort((a, b) => Number(a.room.count > 0) - Number(b.room.count > 0));
 
-// One path per sprite outline (or box, for sprites without one); larger rooms first, so smaller ones end up on top.
+// One path per sprite outline (or box, for sprites without one).
 const hitAreas = rooms
-    .filter((room) => room.count && room.boxes.length)
+    .filter((room) => room.boxes.length)
     .map((room) => ({
         room,
         pieces: room.hit.length
             ? room.hit.map((piece) => piece.map(polygonPath).join(""))
             : room.boxes.map(boxPath),
     }))
-    .sort((a, b) => b.room.size - a.room.size);
+    .sort(
+        (a, b) =>
+            Number(a.room.count > 0) - Number(b.room.count > 0) ||
+            b.room.size - a.room.size,
+    );
 
 const minX = Math.min(...rooms.map((r) => r.x));
 const maxX = Math.max(...rooms.map((r) => r.x + r.w));
@@ -135,14 +139,20 @@ const strats = (room: { name: string; count: number }) =>
                 </g>
             ),
         )}
-        {hitAreas.map(({ room, pieces }) => (
-            <a href={roomHref(room.name)} class="hit">
-                {pieces.map((d) => (
-                    <path d={d} fill-rule="evenodd" />
-                ))}
-                <title>{strats(room)}</title>
-            </a>
-        ))}
+        {hitAreas.map(({ room, pieces }) => {
+            const paths = pieces.map((d) => <path d={d} fill-rule="evenodd" />);
+            return room.count ? (
+                <a href={roomHref(room.name)} class="hit">
+                    {paths}
+                    <title>{strats(room)}</title>
+                </a>
+            ) : (
+                <g class="hit">
+                    {paths}
+                    <title>{room.name}</title>
+                </g>
+            );
+        })}
         <g class="labels">
             {rooms.map(({ name, count, label: [x, y, w, h] }) => (
                 <text
