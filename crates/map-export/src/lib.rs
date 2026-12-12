@@ -9,7 +9,6 @@
 //! Each game has its own binary, which finds the map rooms and loadable scenes in its game files.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::io::BufWriter;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
@@ -400,26 +399,35 @@ fn tint(image: &mut RgbaImage, color: Color) {
 
 fn write_sprites(dir: &Path, sprites: &BTreeMap<String, RgbaImage>) -> Result<()> {
     std::fs::create_dir_all(dir)?;
-    // Replace the directory's sprites, so ones no longer referenced don't linger.
+
+    // Only touch files that change: the dev server misses some files deleted and recreated at once.
     for entry in std::fs::read_dir(dir)? {
         let path = entry?.path();
-        if path.extension().is_some_and(|ext| ext == "webp") {
+        let stale = path.extension().is_some_and(|ext| ext == "webp")
+            && path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .is_none_or(|name| !sprites.contains_key(name));
+        if stale {
             std::fs::remove_file(&path).with_context(|| format!("removing {}", path.display()))?;
         }
     }
+
     sprites.par_iter().try_for_each(|(file, image)| {
         let path = dir.join(file);
-        let out = BufWriter::new(
-            std::fs::File::create(&path).with_context(|| format!("creating {}", path.display()))?,
-        );
-        WebPEncoder::new_lossless(out)
+        let mut encoded = Vec::new();
+        WebPEncoder::new_lossless(&mut encoded)
             .write_image(
                 image.as_raw(),
                 image.width(),
                 image.height(),
                 image::ExtendedColorType::Rgba8,
             )
-            .with_context(|| format!("encoding {}", path.display()))
+            .with_context(|| format!("encoding {}", path.display()))?;
+        if std::fs::read(&path).is_ok_and(|existing| existing == encoded) {
+            return Ok(());
+        }
+        std::fs::write(&path, encoded).with_context(|| format!("writing {}", path.display()))
     })
 }
 
