@@ -20,8 +20,9 @@ data game:
     jj -R data workspace update-stale
 
 # room layout, loadable scenes and map sprites from the installed game (pass its directory if not the default Steam one)
+[positional-arguments]
 map game *game_dir:
-    cargo run --release -p map-export --bin {{ game }} -- {{ game_dir }}
+    shift && cargo run --release -p map-export --bin {{ game }} -- "$@"
 
 # re-sign the attachment links of a game's strats.json (they expire after ~24h)
 refresh game out=("data/" + game + "/strats.json"):
